@@ -291,14 +291,6 @@ h1 {
   font-size: clamp(70px, min(11.75vw, 19svh), 169px);
   margin: clamp(22px, 3.5svh, 48px) 0;
 }
-.intro {
-  font-size: clamp(17px, 1.55vw, 22px);
-  margin: auto;
-  line-height: 1.65;
-  color: var(--soft);
-  max-width: 51ch;
-  text-wrap: balance;
-}
 .index {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -799,10 +791,6 @@ dialog a .icon:last-child {
   .headline {
     padding: 60px 0 46px;
   }
-  .intro {
-    font-size: clamp(16px, 4vw, 18px);
-    max-width: 32ch;
-  }
   .index {
     grid-template-columns: 1fr 1.32fr 0.94fr;
     gap: 3vw;
@@ -926,7 +914,6 @@ dialog a .icon:last-child {
 .hero h1 {
   text-shadow: 0 4px 36px #18171660;
 }
-.intro,
 .profession {
   text-shadow: 0 1px 8px #181716;
 }
@@ -985,9 +972,4 @@ dialog a .icon:last-child {
 .art .copy {
   transform-box: fill-box;
   transform-origin: left center;
-}
-
-/* Al quitar la frase, el bloque de nombre queda centrado entre la onda y el índice. */
-.headline:has(.intro[hidden]) h1 {
-  margin-bottom: 0;
 }

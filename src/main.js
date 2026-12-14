@@ -3,7 +3,7 @@ import './estilos/portada.css';
 import './estilos/resumen.css';
 import './estilos/conocimientos.css';
 import './estilos/formacion.css';
-import { borrador } from './contenido/borrador.js';
+import { textos } from './contenido/textos.js';
 import { montarPerfil, mostrarTextos } from './presentacion.js';
 import { montarMapa } from './conocimientos.js';
 import { iniciarRecorrido } from './recorrido.js';
@@ -11,20 +11,14 @@ import { iniciarIlustraciones } from './animaciones/ilustraciones.js';
 
 montarPerfil();
 montarMapa();
-mostrarTextos(borrador);
+mostrarTextos(textos);
 
-if (import.meta.env.DEV && new URLSearchParams(location.search).has('comparar')) {
-  const { iniciarComparador } = await import('./revision/comparador.js');
-  iniciarComparador();
-} else {
-  const figura = document.querySelector('.retrato .personaje');
-  import('./revision/personaje.js')
-    .then(({ crearPersonaje }) => crearPersonaje(figura)('sudadera', 'capas', 'grafito'))
-    .catch(() => {
-      figura.parentElement.hidden = true;
-      delete document.querySelector('.headline').dataset.diseno;
-    });
-}
+const figura = document.querySelector('.retrato .personaje');
+import('./animaciones/personaje/personaje.js')
+  .then(({ iniciarPersonaje }) => iniciarPersonaje(figura))
+  .catch(() => {
+    figura.parentElement.hidden = true;
+  });
 
 iniciarRecorrido();
 iniciarIlustraciones();

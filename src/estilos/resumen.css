@@ -1,4 +1,4 @@
-/* Las tres vistas comparten el encabezado y los enlaces al recorrido. */
+/* Vista rápida por puesto. */
 .quick-jobs .fila {
   position: relative;
   border-bottom: 1px solid var(--line);
@@ -18,104 +18,101 @@
   font-size: 12px;
   padding: 3px 7px;
 }
-#quick[data-formato='tabla'] .quick-grid {
+#quick .quick-grid {
   display: block;
 }
-#quick[data-formato='tabla'] .fila {
+#quick .fila {
   padding: 16px 0;
 }
-#quick[data-formato='tabla'] .fila a {
+#quick .fila a {
   padding: 0;
   align-content: start;
 }
-#quick[data-formato='tabla'] .fila a p {
-  display: none;
-}
-#quick[data-formato='tabla'] .fila:last-child {
+#quick .fila:last-child {
   border: 0;
 }
-#quick[data-formato='tabla'] .quick-side {
+#quick .quick-side {
   margin-top: 12px;
 }
 @media (min-width: 901px) {
-  #quick[data-formato='tabla'] {
+  #quick {
     max-width: 1180px;
   }
-  #quick[data-formato='tabla'] .fila {
+  #quick .fila {
     display: grid;
     grid-template-columns: 27% 1fr;
     gap: 3%;
   }
-  #quick[data-formato='tabla'] .fila a > div {
+  #quick .fila a > div {
     flex-direction: column;
     align-items: start;
   }
-  #quick[data-formato='tabla'] .fila time {
+  #quick .fila time {
     order: -1;
   }
-  #quick[data-formato='tabla'] .ampliacion {
+  #quick .ampliacion {
     display: grid;
     grid-template-columns: 1fr 29%;
     gap: 5%;
   }
-  #quick[data-formato='tabla'] .tags {
+  #quick .tags {
     align-content: start;
     margin: 0;
   }
-  #quick[data-formato='tabla'] .quick-side {
+  #quick .quick-side {
     display: grid;
     grid-template-columns: 55% 1fr;
     column-gap: 5%;
     align-content: start;
     grid-template-rows: auto auto auto auto 1fr;
   }
-  #quick[data-formato='tabla'] .quick-skills {
+  #quick .quick-skills {
     grid-area: 2/1/6/2;
     margin: 0;
   }
-  #quick[data-formato='tabla'] .quick-side > p {
+  #quick .quick-side > p {
     grid-column: 2;
   }
 }
 @media (max-width: 900px) {
-  #quick[data-formato='tabla'] .ampliacion {
+  #quick .ampliacion {
     margin-top: 8px;
   }
 }
 
 /* Mantener las tres filas y ambos bloques de cierre a la vista en portátil. */
 @media (min-width: 1024px) and (max-height: 830px) {
-  #quick[data-formato='tabla'] {
+  #quick {
     padding-bottom: 12px;
   }
-  #quick[data-formato='tabla'] .quick-hero {
+  #quick .quick-hero {
     padding-block: 12px;
   }
-  #quick[data-formato='tabla'] .fila {
+  #quick .fila {
     padding: 8px 0;
     grid-template-columns: 25% 1fr;
     gap: 2%;
   }
-  #quick[data-formato='tabla'] .ampliacion {
+  #quick .ampliacion {
     grid-template-columns: 1fr 30%;
     gap: 3%;
   }
-  #quick[data-formato='tabla'] .quick-side {
+  #quick .quick-side {
     margin-top: 6px;
   }
 }
 
 @media (min-width: 1024px) and (min-height: 831px) and (max-height: 980px) {
-  #quick[data-formato='tabla'] .quick-hero {
+  #quick .quick-hero {
     padding-block: 2.8svh;
   }
-  #quick[data-formato='tabla'] .fila {
+  #quick .fila {
     padding: 12px 0;
   }
-  #quick[data-formato='tabla'] .quick-skills p + p {
+  #quick .quick-skills p + p {
     margin-top: 6px;
   }
-  #quick[data-formato='tabla'] .quick-grid h2 {
+  #quick .quick-grid h2 {
     padding-block: 10px;
   }
 }

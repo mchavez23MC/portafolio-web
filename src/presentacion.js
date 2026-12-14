@@ -87,16 +87,13 @@ export function montarPerfil() {
 }
 
 export function mostrarTextos(textos) {
-  $('.intro').textContent = textos.portada;
-  $('.intro').hidden = !textos.portada;
   for (const { id } of empleos) {
-    const { principal, detalle, resumen } = textos.experiencia[id];
-    const ficha = textos.fichas?.[id] ?? textos.experiencia[id];
+    const { principal, detalle } = textos.experiencia[id];
+    const ficha = textos.fichas[id];
     $('#mas-' + id + ' p').textContent = ficha.principal + ' ' + ficha.detalle;
     const articulo = document.getElementById(id);
     $('.principal', articulo).textContent = principal;
     $('.detalle', articulo).textContent = detalle;
-    $('.quick-jobs a[href="#' + id + '"] p').textContent = resumen;
   }
   for (const { id } of areas) {
     $('#focus-' + id + ' .case p').textContent = textos.conocimientos[id];

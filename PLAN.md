@@ -18,7 +18,7 @@ El diseño tiene suficiente definición para construir la aplicación. La siguie
 
 ## 2. Contenido y ajustes visuales
 
-**Decisiones** — La Vista rápida definitiva es Por puesto. El recorrido usa Funciones ampliadas y las fichas por puesto conservan la versión breve. Se evalúa el retrato 3D personalizado con saco y con sudadera.
+**Decisiones** — La Vista rápida definitiva es Por puesto. El recorrido usa Funciones ampliadas y las fichas por puesto conservan la versión breve. El personaje lleva sudadera grafito y corte clásico en capas. La portada publicada lo integra en un círculo entre nombre y apellido.
 
 1. Revisar primero la portada. Elegir qué debe recordar un reclutador de la combinación de desarrollo backend y análisis de producto.
 2. Revisar cada puesto por separado. En Banco Guayaquil, distinguir el apoyo al analista de producto, la evaluación con el responsable técnico y los desarrolladores, y las historias de usuario que se entregan.
@@ -38,4 +38,4 @@ Seleccionar uno o dos proyectos con evidencia disponible. Documentar el problema
 - Validar título, descripción, imagen de vista previa, enlaces y datos de contacto. Decidir si se ofrecerá una versión pública del CV.
 - Elegir dominio y alojamiento, desplegar una versión de prueba y revisar antes de publicar.
 
-**Pendiente opcional** — En el comparador de desarrollo se pueden revisar el parecido y el vestuario antes de incorporar el personaje a la portada principal.
+**Pendiente opcional** — El comparador conserva las propuestas Lateral y Arco, además de la posición anterior.

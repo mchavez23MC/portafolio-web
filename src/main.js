@@ -1,4 +1,5 @@
 import './estilos/base.css';
+import './estilos/portada.css';
 import './estilos/resumen.css';
 import './estilos/conocimientos.css';
 import './estilos/formacion.css';
@@ -15,6 +16,14 @@ mostrarTextos(borrador);
 if (import.meta.env.DEV && new URLSearchParams(location.search).has('comparar')) {
   const { iniciarComparador } = await import('./revision/comparador.js');
   iniciarComparador();
+} else {
+  const figura = document.querySelector('.retrato .personaje');
+  import('./revision/personaje.js')
+    .then(({ crearPersonaje }) => crearPersonaje(figura)('sudadera', 'capas', 'grafito'))
+    .catch(() => {
+      figura.parentElement.hidden = true;
+      delete document.querySelector('.headline').dataset.diseno;
+    });
 }
 
 iniciarRecorrido();

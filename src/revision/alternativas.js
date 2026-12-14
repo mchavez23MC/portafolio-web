@@ -6,6 +6,9 @@ export const portadas = {
   breve: 'De los requisitos del producto a la implementación en Java.',
   personaje: '',
   sudadera: '',
+  lateral: '',
+  arco: '',
+  anterior: '',
 };
 
 // Se cambia la voz de cada sección sin cambiar los datos del perfil.

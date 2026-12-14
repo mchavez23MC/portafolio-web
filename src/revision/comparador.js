@@ -18,8 +18,11 @@ const opciones = {
   portada: [
     'Portada',
     {
+      sudadera: 'Círculo',
+      lateral: 'Lateral',
+      arco: 'Arco',
+      anterior: 'Anterior',
       personaje: 'Saco grafito',
-      sudadera: 'Sudadera arena',
       limpia: 'Sin frase',
       especialidades: 'Áreas',
       breve: 'Frase breve',
@@ -43,16 +46,26 @@ export function iniciarComparador() {
     const textos = alternativas[tono];
     mostrarTextos({ ...textos, portada: portadas[portada] });
     resumen(vista);
-    const mostrar = portada === 'personaje' || portada === 'sudadera';
-    $('.headline').classList.toggle('con-personaje', mostrar);
-    if (mostrar && !personaje) {
+    const composiciones = {
+      sudadera: 'circulo',
+      personaje: 'circulo',
+      lateral: 'lateral',
+      arco: 'arco',
+      anterior: 'anterior',
+    };
+    const diseno = composiciones[portada];
+    const cabecera = $('.headline');
+    if (diseno) cabecera.dataset.diseno = diseno;
+    else delete cabecera.dataset.diseno;
+    $('.retrato').hidden = !diseno;
+    if (diseno && !personaje) {
       personaje = crearVisor((valor) => {
         const select = $('[name=portada]', barra);
         select.value = valor;
         elegir('portada', valor);
       });
     }
-    personaje?.(mostrar ? portada : null);
+    personaje?.(diseno ? (portada === 'personaje' ? 'personaje' : 'sudadera') : null);
     window.dispatchEvent(new Event('resize'));
   }
 
@@ -94,7 +107,6 @@ export function iniciarComparador() {
           ? nombre
               .replace('Funciones ampliadas', 'Ampliadas')
               .replace('Funciones breves', 'Breves')
-              .replace('Sudadera arena', 'Sudadera')
               .replace('Saco grafito', 'Saco')
           : nombre;
       select.add(new Option(etiqueta, valor));

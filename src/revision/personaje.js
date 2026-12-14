@@ -1,3 +1,4 @@
+import { colores, predeterminado } from './paleta.js';
 import { retrato } from './retrato.js';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -5,9 +6,13 @@ import { contact, isPaused, tour } from '../dom.js';
 
 // Un ciclo de cinco segundos. Sin WebGL se usan fotogramas de la misma escena.
 const periodo = 5;
-export function escena(canvas, context) {
+export function escena(canvas, context, ancho = 624) {
   const renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-  renderer.setSize(624, 480, false);
+  renderer.setSize(ancho, ancho / 1.3, false);
+  canvas.addEventListener('ampliar', () => {
+    const zoom = canvas.closest('dialog');
+    renderer.setSize(zoom ? 936 : ancho, zoom ? 720 : ancho / 1.3, false);
+  });
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-2.34, 2.34, 1.8, -1.8, 0.1, 40);
   camera.position.set(0, 1.55, 10);
@@ -21,7 +26,7 @@ export function escena(canvas, context) {
   }
   const skin = material('#e29c80'),
     ear = material('#c47660');
-  const sand = material('#d7ac7b'),
+  const tejido = material(colores[predeterminado].tela, 0.82),
     seam = material('#b0825c'),
     ivory = material('#fff2cd');
   const frame = material('#211e21', 0.32),
@@ -55,7 +60,7 @@ export function escena(canvas, context) {
     camisa = material('#fffbef');
   oval(model, skin, 0, -0.647, 0, 0.302, 0.41, 0.392);
   oval(saco, grafito, 0, -1.154, -0.067, 0.958, 0.494, 0.541);
-  oval(sudadera, sand, 0, -1.17, -0.04, 0.97, 0.5, 0.62);
+  oval(sudadera, tejido, 0, -1.17, -0.04, 0.97, 0.5, 0.62);
   oval(sudadera, seam, 0, -0.71, -0.17, 0.91, 0.33, 0.63);
   function pieza(mat, puntos, z) {
     const forma = new T.Shape(puntos.map(([x, y]) => new T.Vector2(x, y)));
@@ -108,21 +113,22 @@ export function escena(canvas, context) {
       ],
       0.554,
     );
-    oval(sudadera, sand, s * 0.39, -0.76, 0.16, 0.57, 0.21, 0.5, s * 0.37);
+    oval(sudadera, tejido, s * 0.39, -0.76, 0.16, 0.57, 0.21, 0.5, s * 0.37);
     for (const [grupo, tela] of [
       [saco, grafito],
-      [sudadera, sand],
+      [sudadera, tejido],
     ]) {
       oval(grupo, tela, s * 0.852, -1.227, 0.109, 0.308, 0.55, 0.326, s * 0.486);
       oval(grupo, tela, s * 0.927, -1.433, 0.391, 0.369, 0.219, 0.259);
     }
     hands.push(oval(model, skin, s * 0.665, -1.409, 0.785, 0.278, 0.135, 0.211));
+    oval(sudadera, gold, s * 0.37, -0.782, 0.655, 0.05, 0.05, 0.025);
     stroke(
       sudadera,
       ivory,
       [
-        [s * 0.32, -0.73, 0.61],
-        [s * 0.34, -1, 0.68],
+        [s * 0.37, -0.782, 0.665],
+        [s * 0.361, -0.99, 0.682],
         [s * 0.4, -1.31, 0.58],
       ],
       0.026,
@@ -130,7 +136,15 @@ export function escena(canvas, context) {
   }
   const head = new T.Group();
   model.add(head);
-  const eyes = retrato(head, { oval, material, skin, ear, frame, ivory, stroke });
+  const { eyes, capas, anterior } = retrato(head, {
+    oval,
+    material,
+    skin,
+    ear,
+    frame,
+    ivory,
+    stroke,
+  });
   const mesa = box(model, material('#886345'), 0, -1.7, 0.47, 2.87, 0.13, 1.68, 0.063);
   mesa.rotation.y = -0.1;
   const laptop = new T.Group();
@@ -186,7 +200,11 @@ export function escena(canvas, context) {
   model.scale.setScalar(0.9);
 
   const sin = Math.sin;
-  return (t, estilo = 'personaje') => {
+  return (t, estilo = 'sudadera', corte = 'capas', color = predeterminado) => {
+    capas.visible = corte === 'capas';
+    anterior.visible = corte === 'anterior';
+    tejido.color.set(colores[color].tela);
+    seam.color.copy(tejido.color).multiplyScalar(0.58);
     sudadera.visible = estilo === 'sudadera';
     saco.visible = !sudadera.visible;
     const look = (1 + Math.tanh(5 * (sin(t * 1.257 - 1.45) - 0.58))) / 2;
@@ -208,38 +226,66 @@ export function escena(canvas, context) {
   };
 }
 
-async function fotogramas(canvas, estilo) {
-  const imagen = new Image();
-  imagen.src =
-    estilo === 'sudadera'
-      ? new URL('./sudadera.webp', import.meta.url).href
-      : new URL('./figura.webp', import.meta.url).href;
-  await imagen.decode();
+// Cada mitad tiene la misma línea temporal. Solo se necesitan los dos
+// archivos correspondientes al peinado y el vestuario seleccionados.
+function prepararFotogramas(canvas, variantes) {
   const ctx = canvas.getContext('2d');
-  const w = imagen.width / 10;
-  const h = imagen.height / 10;
-  return (t) => {
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
-    const n = Math.floor((t * 100) / periodo) % 100;
-    ctx.clearRect(0, 0, w, h);
-    ctx.drawImage(imagen, (n % 10) * w, Math.floor(n / 10) * h, w, h, 0, 0, w, h);
+  canvas.width = 390;
+  canvas.height = 300;
+  const fuentes = variantes ?? {
+    './frames/capas.webp': new URL('./frames/capas.webp', import.meta.url).href,
+    './frames/grafito.webp': new URL('./frames/grafito.webp', import.meta.url).href,
+  };
+  function cargar(nombre) {
+    const imagen = new Image();
+    imagen.src = fuentes['./frames/' + nombre + '.webp'];
+    return imagen.decode().then(() => imagen);
+  }
+  let parteAlta, parteBaja;
+  return async (estilo, corte, color) => {
+    const ropa = estilo === 'sudadera' ? color : 'saco';
+    if (parteAlta?.nombre !== corte) parteAlta = { nombre: corte, imagen: cargar(corte) };
+    if (parteBaja?.nombre !== ropa) parteBaja = { nombre: ropa, imagen: cargar(ropa) };
+    const partes = await Promise.all([parteAlta.imagen, parteBaja.imagen]);
+    return (t) => {
+      const n = Math.floor((t * 100) / periodo) % 100;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let y = 0;
+      for (const imagen of partes) {
+        const w = imagen.width / 10,
+          h = imagen.height / 10;
+        ctx.drawImage(
+          imagen,
+          (n % 10) * w,
+          Math.floor(n / 10) * h,
+          w,
+          h,
+          (canvas.width - w) / 2,
+          y,
+          w,
+          h,
+        );
+        y += h;
+      }
+    };
   };
 }
 
-export function crearPersonaje(canvas) {
+export function crearPersonaje(canvas, variantes) {
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
   const escena3D = context && escena(canvas, context);
-  let dibujar, estilo;
-  async function vestir(nuevo) {
-    if (nuevo === estilo) return;
-    estilo = nuevo;
-    const renderizar = escena3D || (await fotogramas(canvas, nuevo));
-    if (estilo !== nuevo) return;
+  const cargar = !context && prepararFotogramas(canvas, variantes);
+  let dibujar, seleccion;
+  async function vestir(estilo, corte, color) {
+    const clave = [estilo, corte, color].join('/');
+    if (seleccion === clave) return;
+    seleccion = clave;
+    const renderizar = escena3D
+      ? (t) => escena3D(t, estilo, corte, color)
+      : await cargar(estilo, corte, color);
+    if (seleccion !== clave) return;
     dibujar = renderizar;
-    canvas.dataset.estilo = estilo;
+    Object.assign(canvas.dataset, { estilo, corte, color });
     last = 0;
     request();
   }
@@ -259,7 +305,7 @@ export function crearPersonaje(canvas) {
     }
     if (!isPaused() && last) t += Math.min(0.08, (now - last) / 1000);
     last = now;
-    dibujar(t % periodo, estilo);
+    dibujar(t % periodo);
     if (!isPaused()) request();
   }
   function request() {
@@ -269,6 +315,7 @@ export function crearPersonaje(canvas) {
     visible = entry.isIntersecting;
     request();
   }).observe(canvas);
+  canvas.addEventListener('ampliar', request);
   document.addEventListener('visibilitychange', request);
   window.addEventListener('motionchange', request);
   contact.addEventListener('close', request);

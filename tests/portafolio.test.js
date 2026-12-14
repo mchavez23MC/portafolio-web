@@ -18,7 +18,7 @@ before(async () => {
     await vite.listen();
   }
   const executablePath =
-    process.env.CHROMIUM_PATH || ['/usr/bin/chromium', '/usr/bin/google-chrome'].find(existsSync);
+    process.env.CHROMIUM_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
   browser = await chromium.launch({ executablePath, args: ['--enable-unsafe-swiftshader'] });
 });
 after(async () => {
@@ -33,7 +33,7 @@ async function abrir(ancho, alto, ruta = '') {
     reducedMotion: 'reduce',
   });
   page.on('pageerror', (e) => errores.push(e.message));
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(process.env.CI ? 15000 : 6000);
   await page.goto(vite.resolvedUrls.local[0] + ruta);
   await page.waitForSelector('#waves[data-motor]', { state: 'attached' });
   await page.evaluate(() => document.fonts.ready);
@@ -49,6 +49,16 @@ for (const [ancho, alto] of [
   test('Recorrido, contacto y vista rápida a ' + ancho + ' px', async () => {
     const page = await abrir(ancho, alto);
     assert.equal(await page.locator('.intro').textContent(), borrador.portada);
+    await page.waitForSelector(
+      '.retrato canvas[data-estilo="sudadera"][data-color="grafito"][data-corte="capas"]',
+    );
+    const nombre = await page.locator('.nombre').boundingBox();
+    const apellido = await page.locator('.apellido').boundingBox();
+    const figura = await page.locator('.retrato').boundingBox();
+    assert(nombre.x + nombre.width <= figura.x);
+    if (ancho > 680) assert(figura.x + figura.width <= apellido.x);
+    else assert(figura.y + figura.height <= apellido.y);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), ancho);
     const pause = page.locator('.motion-toggle');
     const box = await pause.boundingBox();
     assert(box.y + box.height <= alto, 'Control de animación fuera de la portada');
@@ -112,7 +122,8 @@ test('La portada limpia oculta la frase y el comparador solo se incluye en desar
   const page = await abrir(830, 640, '?comparar&portada=personaje');
   assert(await page.locator('.intro').isHidden());
   if (produccion) {
-    assert.equal(await page.locator('.tonos, .personaje').count(), 0);
+    assert.equal(await page.locator('.tonos, .visor, .abrir-retrato').count(), 0);
+    await page.waitForSelector('.personaje[data-color="grafito"]');
   } else {
     await page.waitForSelector('.personaje[width]');
     for (const modo of ['breve', 'especialidades', 'limpia']) {
@@ -127,18 +138,73 @@ test('La portada limpia oculta la frase y el comparador solo se incluye en desar
   }
   await page.close();
 });
+test('El personaje y la onda funcionan sin WebGL en la ruta de publicación', async () => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (tipo, ...opciones) {
+      return tipo === 'webgl2' ? null : get.call(this, tipo, ...opciones);
+    };
+  });
+  page.on('pageerror', (e) => errores.push(e.message));
+  await page.goto(vite.resolvedUrls.local[0]);
+  await page.waitForSelector('#waves[data-motor="three-canvas"]');
+  await page.waitForFunction(() => {
+    const figura = document.querySelector('.retrato canvas');
+    const ctx = figura.getContext('2d');
+    return (
+      figura.dataset.color === 'grafito' &&
+      ctx.getImageData(195, 76, 1, 1).data[3] > 0 &&
+      ctx.getImageData(195, 220, 1, 1).data[3] > 0
+    );
+  });
+  await page.close();
+});
 if (!produccion) {
+  test('El selector de portada mantiene una sola figura en las tres posiciones', async () => {
+    const page = await abrir(1280, 720, '?comparar');
+    for (const [archivo, diseno] of [
+      ['lateral', 'lateral'],
+      ['arco', 'arco'],
+      ['sudadera', 'circulo'],
+    ]) {
+      await page.selectOption('[name=portada]', archivo);
+      await page.waitForSelector(
+        '.headline[data-diseno="' + diseno + '"] .personaje[data-color="grafito"]',
+      );
+      assert.equal(await page.locator('.personaje').count(), 1);
+      assert.equal(new URL(page.url()).hash, '#inicio');
+      for (const width of [1280, 390, 320]) {
+        await page.setViewportSize({ width, height: 720 });
+        const figura = await page.locator('.retrato').boundingBox();
+        const indice = await page.locator('.index').boundingBox();
+        assert(figura.x >= 0 && figura.x + figura.width <= width);
+        assert(figura.y + figura.height < indice.y);
+      }
+    }
+    await page.close();
+  });
   test('El visor cambia de vestuario y devuelve el mismo personaje a la portada', async () => {
     const page = await abrir(390, 844, '?comparar&portada=personaje');
     await page.waitForSelector('.abrir-retrato .personaje[data-estilo="personaje"]');
     await page.getByRole('button', { name: 'Ampliar personaje 3D' }).click();
     const visor = page.locator('.visor');
     assert(await visor.isVisible());
-    await visor.getByRole('button', { name: 'Sudadera arena' }).click();
+    await visor.getByRole('button', { name: 'Sudadera', exact: true }).click();
     await page.waitForSelector('.visor .personaje[data-estilo="sudadera"]');
     assert.equal(await page.locator('[name=portada]').inputValue(), 'sudadera');
     assert.equal(new URL(page.url()).searchParams.get('portada'), 'sudadera');
     assert.equal(await page.locator('.personaje').count(), 1);
+    const figura = visor.locator('.personaje');
+    assert.equal(await figura.getAttribute('data-corte'), 'capas');
+    assert.equal(await figura.getAttribute('data-color'), 'grafito');
+    await visor.getByRole('button', { name: 'Vino' }).click();
+    await visor.getByRole('button', { name: 'Anterior' }).click();
+    await page.waitForSelector('.personaje[data-corte="anterior"][data-color="vino"]');
+    assert.equal(new URL(page.url()).searchParams.get('corte'), 'anterior');
+    assert.equal(new URL(page.url()).searchParams.get('color'), 'vino');
+    await visor.getByRole('button', { name: 'Clásico en capas' }).click();
+    await page.waitForSelector('.personaje[data-corte="capas"][data-color="vino"]');
     await page.keyboard.press('Escape');
     await page.waitForSelector('.abrir-retrato .personaje[data-estilo="sudadera"]');
     await page.selectOption('[name=portada]', 'personaje');

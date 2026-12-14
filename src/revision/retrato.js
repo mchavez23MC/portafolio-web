@@ -1,3 +1,4 @@
+import { crearCapas } from './capas.js';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -295,7 +296,11 @@ export function retrato(head, tools) {
   const cara = skin.clone();
   cara.vertexColors = true;
   head.add(new T.Mesh(geo, cara));
-  peinado(head, tools);
+  const capas = new T.Group(),
+    anterior = new T.Group();
+  head.add(capas, anterior);
+  crearCapas(capas, tools);
+  peinado(anterior, tools);
   const eyes = [];
   for (const s of [-1, 1]) {
     oval(head, skin, s * 0.841, -0.17, -0.024, 0.157, 0.233, 0.134);
@@ -378,5 +383,5 @@ export function retrato(head, tools) {
     ],
     [0.003, 0.016, 0.021, 0.018, 0.003],
   );
-  return eyes;
+  return { eyes, capas, anterior };
 }

@@ -1,0 +1,84 @@
+/* El centro del retrato se alinea con la altura óptica de las letras. */
+.headline[data-diseno] {
+  padding-block: clamp(24px, 5svh, 60px);
+}
+.headline[data-diseno] h1 {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  margin: clamp(24px, 4.4svh, 58px) auto 0;
+  line-height: 0.94;
+  align-items: center;
+}
+.retrato {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  line-height: 0;
+  text-shadow: none;
+  letter-spacing: 0;
+}
+.retrato .personaje {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+[data-diseno='circulo'] h1 {
+  font-size: min(10.85vw, 19.5svh, 147px);
+  grid-template-columns: auto auto auto;
+  column-gap: 0.196em;
+}
+[data-diseno='circulo'] .retrato {
+  width: 1.29em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin-top: 0.038em;
+  background: radial-gradient(circle at 47% 46%, #84684d 0%, #544335 45%, #342b24 72%);
+  box-shadow:
+    0 0 0 1px #eac19455,
+    0 12px 38px #100d0b55;
+}
+[data-diseno='circulo'] .retrato::before {
+  content: '';
+  position: absolute;
+  inset: -0.055em;
+  border-radius: inherit;
+  border: 1px solid #eac19496;
+}
+[data-diseno='circulo'] .retrato::after {
+  content: '';
+  position: absolute;
+  background: var(--sand);
+  width: 0.066em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  top: 5%;
+  right: 12%;
+  box-shadow: 0 0 0 0.037em var(--graphite);
+}
+[data-diseno='circulo'] .retrato .personaje {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  object-fit: cover;
+  /* Recorte del escritorio para que el borde cierre sobre la laptop. */
+  transform: scale(1.12);
+  clip-path: circle(44.6%);
+}
+@media (max-width: 680px) {
+  [data-diseno='circulo'] h1 {
+    font-size: min(21vw, 13.6svh);
+    grid-template-columns: auto auto;
+    gap: 0.065em 0.21em;
+  }
+  [data-diseno='circulo'] .retrato {
+    width: 1.12em;
+    margin-top: 0;
+  }
+  [data-diseno='circulo'] .apellido {
+    grid-column: 1/-1;
+    text-align: right;
+    padding-right: 0.035em;
+  }
+}

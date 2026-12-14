@@ -1,0 +1,121 @@
+/* Las tres vistas comparten el encabezado y los enlaces al recorrido. */
+.quick-jobs .fila {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+.quick-jobs .fila a {
+  border: 0;
+  padding: clamp(13px, 2svh, 24px) 0;
+}
+.quick-jobs .fila:first-of-type a {
+  padding-top: 0;
+}
+.quick-jobs .fila .tags {
+  margin: 12px 0 0;
+  gap: 5px;
+}
+.quick-jobs .fila li {
+  font-size: 12px;
+  padding: 3px 7px;
+}
+#quick[data-formato='tabla'] .quick-grid {
+  display: block;
+}
+#quick[data-formato='tabla'] .fila {
+  padding: 16px 0;
+}
+#quick[data-formato='tabla'] .fila a {
+  padding: 0;
+  align-content: start;
+}
+#quick[data-formato='tabla'] .fila a p {
+  display: none;
+}
+#quick[data-formato='tabla'] .fila:last-child {
+  border: 0;
+}
+#quick[data-formato='tabla'] .quick-side {
+  margin-top: 12px;
+}
+@media (min-width: 901px) {
+  #quick[data-formato='tabla'] {
+    max-width: 1180px;
+  }
+  #quick[data-formato='tabla'] .fila {
+    display: grid;
+    grid-template-columns: 27% 1fr;
+    gap: 3%;
+  }
+  #quick[data-formato='tabla'] .fila a > div {
+    flex-direction: column;
+    align-items: start;
+  }
+  #quick[data-formato='tabla'] .fila time {
+    order: -1;
+  }
+  #quick[data-formato='tabla'] .ampliacion {
+    display: grid;
+    grid-template-columns: 1fr 29%;
+    gap: 5%;
+  }
+  #quick[data-formato='tabla'] .tags {
+    align-content: start;
+    margin: 0;
+  }
+  #quick[data-formato='tabla'] .quick-side {
+    display: grid;
+    grid-template-columns: 55% 1fr;
+    column-gap: 5%;
+    align-content: start;
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+  #quick[data-formato='tabla'] .quick-skills {
+    grid-area: 2/1/6/2;
+    margin: 0;
+  }
+  #quick[data-formato='tabla'] .quick-side > p {
+    grid-column: 2;
+  }
+}
+@media (max-width: 900px) {
+  #quick[data-formato='tabla'] .ampliacion {
+    margin-top: 8px;
+  }
+}
+
+/* Mantener las tres filas y ambos bloques de cierre a la vista en portátil. */
+@media (min-width: 1024px) and (max-height: 830px) {
+  #quick[data-formato='tabla'] {
+    padding-bottom: 12px;
+  }
+  #quick[data-formato='tabla'] .quick-hero {
+    padding-block: 12px;
+  }
+  #quick[data-formato='tabla'] .fila {
+    padding: 8px 0;
+    grid-template-columns: 25% 1fr;
+    gap: 2%;
+  }
+  #quick[data-formato='tabla'] .ampliacion {
+    grid-template-columns: 1fr 30%;
+    gap: 3%;
+  }
+  #quick[data-formato='tabla'] .quick-side {
+    margin-top: 6px;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 831px) and (max-height: 980px) {
+  #quick[data-formato='tabla'] .quick-hero {
+    padding-block: 2.8svh;
+  }
+  #quick[data-formato='tabla'] .fila {
+    padding: 12px 0;
+  }
+  #quick[data-formato='tabla'] .quick-skills p + p {
+    margin-top: 6px;
+  }
+  #quick[data-formato='tabla'] .quick-grid h2 {
+    padding-block: 10px;
+  }
+}

@@ -1,0 +1,150 @@
+/* Barra de revisión, exclusiva de la comparación de textos. */
+.comparando {
+  --revision: 54px;
+  scroll-padding-top: calc(var(--bar) + var(--revision));
+}
+.comparando body {
+  padding-top: calc(var(--bar) + var(--revision));
+}
+.comparando .lead {
+  min-height: max(540px, calc(100svh - var(--bar) - var(--revision)));
+}
+.comparando .editorial {
+  min-height: calc(100svh - var(--bar) - var(--foot) - var(--revision));
+}
+.tonos {
+  height: var(--revision);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 38px);
+  background: #221f1c;
+  border-bottom: 1px solid var(--line);
+}
+.tonos label {
+  font-size: 12px;
+  color: var(--soft);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tonos select {
+  font:
+    650 13px Manrope,
+    Arial,
+    sans-serif;
+  color: var(--sand);
+  background: #191715;
+  cursor: pointer;
+  padding: 6px;
+  border: 1px solid #eac19452;
+  border-radius: 6px;
+}
+.tonos select:focus-visible {
+  outline: 2px solid var(--sand);
+}
+@media (max-width: 735px) {
+  .comparando {
+    --revision: 67px;
+  }
+  .tonos {
+    gap: 6px;
+    padding: 0 6px;
+  }
+  .tonos label {
+    min-width: 0;
+    width: 31.8%;
+    max-width: 170px;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+  }
+  .tonos select {
+    min-width: 0;
+    font-size: 12px;
+    padding: 5px 2px;
+  }
+}
+@media (max-height: 725px) {
+  .comparando .lead {
+    min-height: max(470px, calc(100svh - var(--bar) - var(--revision)));
+  }
+  .comparando .headline {
+    padding-block: 28px;
+  }
+  .comparando .editorial {
+    padding-top: 22px;
+  }
+  .comparando .degree {
+    padding-block: 23px;
+  }
+  .comparando .studies {
+    padding-bottom: 23px;
+  }
+}
+.comparando .headline.con-personaje {
+  padding-block: 20px 8px;
+}
+.abrir-retrato {
+  cursor: zoom-in;
+  height: clamp(148px, 26svh, 260px);
+  aspect-ratio: 1.3;
+  display: block;
+  margin: 6px auto 0;
+  width: auto;
+  max-width: 100%;
+}
+.con-personaje h1 {
+  font-size: clamp(64px, min(11.5vw, 15svh), 156px);
+  margin-top: 14px;
+}
+@media (max-width: 550px) {
+  .con-personaje h1 {
+    font-size: min(19vw, 11svh);
+  }
+  .abrir-retrato {
+    height: clamp(138px, 23svh, 206px);
+  }
+}
+
+.personaje {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.visor {
+  max-width: 94vw;
+  width: min(610px, calc(125svh - 140px));
+  min-width: min(94vw, 320px);
+  padding: 24px 10px 20px;
+  text-align: center;
+  background: radial-gradient(ellipse at center, #413631, #201e1c 72%);
+}
+.visor .eyebrow {
+  margin-bottom: 18px;
+}
+.visor .detalle-3d {
+  width: 100%;
+  aspect-ratio: 1.3;
+}
+.atuendos {
+  margin: 14px auto 0;
+  border: 1px solid var(--line);
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 28px;
+  background: var(--graphite);
+}
+.atuendos button {
+  padding: 0 clamp(9px, 3vw, 20px);
+  min-height: 42px;
+  font-size: clamp(12px, 3vw, 14px);
+  color: var(--soft);
+  border-radius: 24px;
+}
+.atuendos button[aria-pressed='true'] {
+  background: #eac19422;
+  color: var(--sand);
+}

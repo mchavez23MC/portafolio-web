@@ -1,0 +1,48 @@
+.quick-jobs .fila button {
+  position: absolute;
+  right: 0;
+  top: calc(clamp(13px, 2svh, 24px) - 5px);
+  width: 35px;
+  height: 35px;
+  border: 1px solid #eac19455;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--sand);
+}
+.quick-jobs .fila:first-of-type button {
+  top: -3px;
+}
+.quick-jobs .fila button::before,
+.quick-jobs .fila button::after {
+  content: '';
+  width: 12px;
+  height: 1.5px;
+  background: currentColor;
+  grid-area: 1/1;
+}
+.quick-jobs .fila button::after {
+  transform: rotate(90deg);
+}
+.quick-jobs .fila button[aria-expanded='true']::after {
+  display: none;
+}
+.quick-jobs .fila button:hover,
+.quick-jobs .fila button[aria-expanded='true'] {
+  background: #eac19415;
+}
+#quick[data-formato='ampliable'] .fila a > div {
+  padding-right: 48px;
+}
+#quick[data-formato='ampliable'] .fila:has(button[aria-expanded='true']) a p {
+  display: none;
+}
+#quick[data-formato='ampliable'] .fila:has(button[aria-expanded='true']) a {
+  padding-bottom: 6px;
+}
+#quick[data-formato='ampliable'] .ampliacion {
+  padding-bottom: 15px;
+}
+#quick[data-formato='ampliable'] .fila:has(button[aria-expanded='true']) b {
+  color: var(--sand);
+}

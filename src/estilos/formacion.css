@@ -1,0 +1,183 @@
+/* Formación */
+.editorial {
+  --foot: clamp(76px, 11svh, 106px);
+  padding-top: clamp(32px, 6svh, 78px);
+  min-height: calc(100svh - var(--bar) - var(--foot));
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.editorial .wrap {
+  margin-block: 0;
+  display: flex;
+  flex-direction: column;
+}
+.editorial + .bottom {
+  min-height: clamp(76px, 11svh, 106px);
+  padding-block: 14px;
+}
+.studies {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding-bottom: clamp(36px, 7svh, 84px);
+}
+.degree {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(34px, 6svh, 80px) 0;
+}
+.degree .eyebrow,
+.learning h3 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.degree .icon,
+.learning .icon {
+  color: var(--sand);
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.55;
+}
+.degree h3 {
+  font-size: clamp(46px, min(6.1vw, 10svh), 88px);
+  letter-spacing: -0.062em;
+  line-height: 0.99;
+  font-weight: 600;
+  margin: clamp(13px, 2svh, 24px) 0;
+}
+.university {
+  color: var(--soft);
+  font-size: clamp(16px, 1.45vw, 22px);
+  letter-spacing: -0.015em;
+}
+.university em {
+  padding-inline: 3px;
+}
+.grabado {
+  position: absolute;
+  right: calc((100% - 100vw) / 2);
+  width: 70%;
+  height: 85%;
+  max-height: 420px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: -1;
+  fill: none;
+  stroke: var(--sand);
+  stroke-width: 0.9;
+  opacity: 0.34;
+  mask-image: linear-gradient(to right, transparent 3%, #0004 31%, black 72%);
+  pointer-events: none;
+}
+.learning {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7%;
+}
+.learning > div {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(15px, 2.4svh, 26px);
+}
+.learning h3 {
+  font:
+    650 clamp(15px, 1.25vw, 19px)/1.4 Manrope,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--sand);
+}
+.learning time {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--soft);
+  font-weight: 500;
+  font-size: clamp(12px, 1vw, 15px);
+}
+.learning ul {
+  margin-top: clamp(12px, 2.3svh, 24px);
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 7px;
+}
+.learning li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font: 500 clamp(18px, 1.55vw, 23px)/1.32 var(--head);
+  letter-spacing: -0.035em;
+}
+.learning li span {
+  font:
+    500 clamp(14px, 1.1vw, 17px) Manrope,
+    Arial,
+    sans-serif;
+  letter-spacing: 0;
+  color: var(--soft);
+}
+@media (max-width: 950px) {
+  .learning {
+    gap: 5%;
+  }
+  .degree h3 {
+    font-size: clamp(46px, 6.5vw, 60px);
+  }
+  .learning h3 {
+    gap: 8px;
+  }
+  .learning .icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .editorial {
+    padding-top: 34px;
+  }
+  .degree h3 {
+    font-size: clamp(37px, 10vw, 58px);
+  }
+  .degree {
+    padding-block: 35px;
+  }
+  .university {
+    font-size: 15px;
+  }
+  .grabado {
+    width: 77%;
+    opacity: 0.23;
+    mask-image: linear-gradient(to right, transparent 10%, #0003 50%, black);
+  }
+  .learning {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .learning ul {
+    gap: 5px;
+    margin-top: 12px;
+  }
+  .learning > div {
+    padding-top: 15px;
+  }
+  .studies {
+    padding-bottom: 32px;
+  }
+}
+@media (max-width: 365px) {
+  .learning h3 {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .learning time {
+    font-size: 11px;
+  }
+}
+
+.degree h3 {
+  max-width: 8em;
+}

@@ -5,6 +5,7 @@ import { chromium } from 'playwright-core';
 import { createServer, preview } from 'vite';
 import { empleos, areas } from '../src/contenido/perfil.js';
 import { textos } from '../src/contenido/textos.js';
+import { proyectos } from '../src/contenido/proyectos.js';
 
 let browser, vite;
 const produccion = process.env.PROBAR_DIST === '1';
@@ -153,4 +154,198 @@ test('El personaje se mueve y responde al control de pausa', async () => {
   await page.locator('.motion-toggle').click();
   assert((await captura()).equals(await captura()), 'La pausa debe detener el personaje');
   await page.close();
+});
+
+for (const [ancho, alto] of [
+  [1366, 800],
+  [390, 844],
+  [320, 700],
+]) {
+  test('Galería, fichas y enlaces a ' + ancho + ' px', async () => {
+    const page = await abrir(ancho, alto, '?proyecto=mattheme#proyectos');
+    const sinDesborde = async () =>
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), ancho);
+    assert.equal(await page.locator('.project-tile').count(), proyectos.length);
+    assert.equal(await page.locator('[data-open][aria-current]').getAttribute('data-open'), '1');
+    await sinDesborde();
+    const primera = page.locator('[data-open="0"]');
+    await primera.click();
+    const dialogo = page.locator('.focus-dialog');
+    assert.equal(await dialogo.locator('h2').innerText(), 'Codix by Mat.');
+    assert.equal(await dialogo.locator('[data-slide]').count(), 3);
+    assert.equal(await dialogo.locator('a').count(), 0);
+    assert.equal(await dialogo.evaluate((d) => d.getAnimations({ subtree: true }).length), 0);
+    await page.keyboard.press('ArrowLeft');
+    assert.match(await dialogo.locator('.focus-art').textContent(), /Terminal/);
+    await dialogo.locator('[data-step="1"]').click();
+    assert.match(await dialogo.locator('.focus-art').textContent(), /Qué cambió/);
+    await dialogo.locator('[data-slide="1"]').click();
+    assert.match(await dialogo.locator('.focus-art').textContent(), /Sesiones recientes/);
+    await page.keyboard.press('Escape');
+    assert(await primera.evaluate((b) => b === document.activeElement));
+    await primera.click();
+    await dialogo.locator('[data-jump="-1"]').click();
+    assert.equal(await dialogo.locator('h2').innerText(), proyectos.at(-1).nombre + '.');
+    for (const p of proyectos) {
+      await dialogo.locator('[data-jump="1"]').click();
+      assert.equal(await dialogo.locator('h2').innerText(), p.nombre + '.');
+      assert.equal(new URL(page.url()).searchParams.get('proyecto'), p.id);
+      assert(
+        await dialogo.locator('.focus-panel').evaluate((p) => p.scrollWidth === p.clientWidth),
+      );
+      if (p.repo)
+        assert.equal(
+          await dialogo.locator('.project-actions a').first().getAttribute('href'),
+          'https://github.com/' + p.repo,
+        );
+      await sinDesborde();
+    }
+    await page.keyboard.press('Escape');
+    await page.locator('#quick-button').click();
+    await page.locator('#quick a[href="#proyectos"]').click();
+    assert.equal(
+      await page.locator('[data-open][aria-current]').innerText(),
+      proyectos.at(-1).nombre,
+    );
+    assert(
+      Math.abs(
+        (await page.locator('#proyectos').boundingBox()).y -
+          (await page.locator('.topbar').boundingBox()).height,
+      ) < 2,
+    );
+    await page.close();
+  });
+}
+
+test('La galería abre los siete proyectos con tres láminas distintas y recupera la posición', async () => {
+  const page = await abrir(390, 844, '#proyectos');
+  const tarjeta = page.locator('[data-open="0"]');
+  assert(await tarjeta.isVisible());
+  await tarjeta.click();
+  const scroll = await page.evaluate(() => scrollY);
+  const dialogo = page.locator('.focus-dialog');
+  for (const proyecto of proyectos) {
+    assert.equal(await dialogo.locator('h2').innerText(), proyecto.nombre + '.');
+    assert(await dialogo.locator('.focus-panel').evaluate((p) => p.scrollWidth === p.clientWidth));
+    const dibujos = new Set();
+    for (const v of proyecto.vistas) {
+      dibujos.add(await dialogo.locator('.focus-art .project-drawing').innerHTML());
+      assert.equal(await dialogo.locator('.focus-caption span').innerText(), v.detalle);
+      await page.keyboard.press('ArrowRight');
+    }
+    assert.equal(dibujos.size, 3);
+    await dialogo.locator('[data-jump="1"]').click();
+  }
+  await dialogo.locator('.focus-close').click();
+  assert.equal(await dialogo.count(), 0);
+  assert.equal(await page.evaluate(() => scrollY), scroll);
+  assert(await tarjeta.evaluate((b) => b === document.activeElement));
+  await page.close();
+});
+
+test('La galería está quieta y la ficha se amplía desde la tarjeta', async () => {
+  const page = await abrir(1280, 800, '#proyectos');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  assert.equal(
+    await page.locator('.galeria').evaluate((g) => g.getAnimations({ subtree: true }).length),
+    0,
+  );
+  await page.locator('[data-open="0"]').click();
+  const panel = page.locator('.focus-panel');
+  assert(
+    await panel.evaluate((p) =>
+      p.getAnimations().some((a) => a.effect.getKeyframes()[0].transform.includes('scale')),
+    ),
+  );
+  await page.keyboard.press('Escape');
+  await panel.waitFor({ state: 'detached' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('[data-open="0"]').click();
+  assert.equal(await panel.evaluate((p) => p.getAnimations().length), 0);
+  await page.mouse.click(8, 8);
+  assert.equal(await page.locator('.focus-dialog').count(), 0);
+  await page.close();
+});
+
+test('El recorrido avanza por experiencia, capítulo y fila de proyectos en ambas direcciones', async () => {
+  const page = await abrir(1366, 800);
+  const rueda = async (delta, selector, margen = 0) => {
+    await page.mouse.wheel(0, delta);
+    await page.waitForFunction(
+      ([selector, margen]) =>
+        Math.abs(
+          document.querySelector(selector).getBoundingClientRect().top -
+            document.querySelector('.topbar').offsetHeight -
+            margen,
+        ) < 2,
+      [selector, margen],
+    );
+  };
+  await page.mouse.wheel(0, 28);
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => scrollY), 28);
+  for (const selector of ['#experiencia', '#mdc', '#globant', '#conocimientos', '#proyectos'])
+    await rueda(120, selector);
+  await rueda(120, '.project-tile:nth-child(2)', 22);
+  await rueda(120, '.project-tile:nth-child(5)', 22);
+  await rueda(120, '#formacion');
+  await rueda(-120, '.project-tile:nth-child(5)', 22);
+  await rueda(-120, '.project-tile:nth-child(2)', 22);
+  await rueda(-120, '#proyectos');
+  await page.close();
+});
+
+test('Las secciones largas, Vista rápida y los diálogos permiten leer sin saltos', async () => {
+  const page = await abrir(390, 844, '#experiencia');
+  async function desplazarLibre() {
+    const inicio = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, 120);
+    await page.waitForFunction((y) => scrollY > y, inicio);
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => scrollY), inicio + 120);
+  }
+  await desplazarLibre();
+  await page.locator('#quick-button').click();
+  await desplazarLibre();
+  await page.locator('#quick a[href="#proyectos"]').click();
+  await page.locator('[data-open="0"]').click();
+  const antes = await page.evaluate(() => scrollY);
+  await page.mouse.move(160, 400);
+  await page.mouse.wheel(0, 200);
+  await page.waitForFunction(() => document.querySelector('.focus-panel').scrollTop > 0);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => scrollY), antes);
+  await page.close();
+});
+
+test('La ficha se cierra al primer toque tras deslizar una vista', async () => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  });
+  try {
+    await page.goto(vite.resolvedUrls.local[0] + '#proyectos');
+    await page.locator('[data-open="0"]').tap();
+    const art = await page.locator('.focus-art').boundingBox();
+    const sesion = await page.context().newCDPSession(page);
+    const tocar = (type, posicion) =>
+      sesion.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints:
+          type === 'touchEnd'
+            ? []
+            : [{ x: art.x + posicion * art.width, y: art.y + art.height / 2 }],
+      });
+    await tocar('touchStart', 0.75);
+    for (let i = 7; i > 1; i--) await tocar('touchMove', i / 10);
+    await tocar('touchEnd');
+    assert.equal(await page.locator('[data-slide="1"]').getAttribute('aria-pressed'), 'true');
+    await page.locator('.focus-close').tap();
+    await page.locator('.focus-dialog').waitFor({ state: 'detached', timeout: 3000 });
+  } finally {
+    await page.close();
+  }
 });

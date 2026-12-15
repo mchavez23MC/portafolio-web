@@ -1,6 +1,8 @@
 import { $, $$, tour, quick, contact, motion } from './dom.js';
+import { iniciarDesplazamiento } from './desplazamiento.js';
 
 export function iniciarRecorrido() {
+  iniciarDesplazamiento();
   const tourButton = $('#tour-button');
   const quickButton = $('#quick-button');
   $('#contact-button').onclick = () => contact.showModal();
@@ -13,17 +15,17 @@ export function iniciarRecorrido() {
 
   // El movimiento es opcional y nunca intercepta el desplazamiento.
   let paused = motion.matches;
-  const toggle = $('.motion-toggle');
+  const control = $('.motion-toggle');
   function setMotion(frozen) {
     paused = frozen;
     document.body.classList.toggle('paused', paused);
     const action = paused ? 'Activar animaciones' : 'Pausar animaciones';
-    toggle.title = action;
-    toggle.setAttribute('aria-label', action);
+    control.title = action;
+    control.setAttribute('aria-label', action);
     window.dispatchEvent(new Event('motionchange'));
     schedule();
   }
-  toggle.onclick = () => setMotion(!paused);
+  control.onclick = () => setMotion(!paused);
   motion.addEventListener('change', () => setMotion(motion.matches));
 
   const scenes = $$('.scene');

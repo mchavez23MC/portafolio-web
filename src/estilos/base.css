@@ -293,8 +293,8 @@ h1 {
 }
 .index {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(22px, 4vw, 74px);
+  grid-template-columns: 1fr 1.22fr 1fr 1fr;
+  gap: clamp(18px, 3vw, 56px);
 }
 .index a {
   display: grid;
@@ -792,11 +792,11 @@ dialog a .icon:last-child {
     padding: 60px 0 46px;
   }
   .index {
-    grid-template-columns: 1fr 1.32fr 0.94fr;
-    gap: 3vw;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 14px 6vw;
   }
   .index strong {
-    font-size: clamp(12px, 3.62vw, 17px);
+    font-size: clamp(15px, 4vw, 18px);
   }
   .index small {
     font-size: 12px;
@@ -843,7 +843,7 @@ dialog a .icon:last-child {
     width: 88px;
   }
   .index {
-    gap: 2.2vw;
+    gap: 10px 5vw;
   }
   .bottom .logo {
     display: none;
@@ -972,4 +972,12 @@ dialog a .icon:last-child {
 .art .copy {
   transform-box: fill-box;
   transform-origin: left center;
+}
+
+/* La primera parada incluye también el título de Experiencia. */
+@media (min-width: 761px) {
+  .work .scene:first-of-type {
+    min-height: calc(92svh - var(--bar) - 1.02 * clamp(30px, 3.3vw, 50px));
+    padding-block: clamp(24px, 4svh, 60px);
+  }
 }

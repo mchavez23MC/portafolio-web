@@ -3,6 +3,8 @@ import './estilos/portada.css';
 import './estilos/resumen.css';
 import './estilos/conocimientos.css';
 import './estilos/formacion.css';
+import './estilos/proyectos.css';
+import { montarProyectos } from './proyectos.js';
 import { textos } from './contenido/textos.js';
 import { montarPerfil, mostrarTextos } from './presentacion.js';
 import { montarMapa } from './conocimientos.js';
@@ -11,6 +13,7 @@ import { iniciarIlustraciones } from './animaciones/ilustraciones.js';
 
 montarPerfil();
 montarMapa();
+montarProyectos();
 mostrarTextos(textos);
 
 const figura = document.querySelector('.retrato .personaje');

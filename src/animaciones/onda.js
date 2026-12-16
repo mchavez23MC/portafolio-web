@@ -292,7 +292,13 @@ export function iniciarOnda() {
   }
   function render(now) {
     ticket = 0;
-    if (!visible || document.hidden || tour.hidden || contact.open) {
+    if (
+      !visible ||
+      document.hidden ||
+      tour.hidden ||
+      contact.open ||
+      document.body.classList.contains('desplazando')
+    ) {
       lastFrame = 0;
       return;
     }
@@ -347,6 +353,7 @@ export function iniciarOnda() {
   }).observe(host);
   document.addEventListener('visibilitychange', request);
   contact.addEventListener('close', request);
+  window.addEventListener('scrollactivity', request);
   window.addEventListener('motionchange', request);
   request();
 }

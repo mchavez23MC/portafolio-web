@@ -1,3 +1,4 @@
+import { t } from './idioma.js';
 import { $, $$, isPaused } from './dom.js';
 import { areas, empleos } from './contenido/perfil.js';
 
@@ -20,15 +21,15 @@ export function montarMapa() {
     return `<div class="branch">
       <h3><button type="button" aria-pressed="${!i}" aria-controls="focus-${key}" id="choose-${key}">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[key]}</svg>
-        ${label}
+        ${t(label)}
         <svg class="icon indicator" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/><path d="M3 4v7h7M3 11a9 9 0 1 1 1 5"/></svg>
       </button></h3>
       <div id="focus-${key}" role="region" aria-labelledby="choose-${key}" ${i ? 'hidden' : ''}>
         <div class="case">
           <p></p>
-          <a href="#${job}">Experiencia en ${company}<svg class="icon" aria-hidden="true"><use href="#ico-arrow-up"/></svg></a>
+          <a href="#${job}">${t('Experiencia en')} ${company}<svg class="icon" aria-hidden="true"><use href="#ico-arrow-up"/></svg></a>
         </div>
-        ${mapa(key, terms)}
+        ${mapa(key, terms.map(t))}
       </div>
     </div>`;
   });

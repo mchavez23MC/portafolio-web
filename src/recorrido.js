@@ -1,3 +1,4 @@
+import { t } from './idioma.js';
 import { $, $$, tour, quick, contact, motion } from './dom.js';
 
 export function iniciarRecorrido() {
@@ -17,7 +18,7 @@ export function iniciarRecorrido() {
   function setMotion(frozen) {
     paused = frozen;
     document.body.classList.toggle('paused', paused);
-    const action = paused ? 'Activar animaciones' : 'Pausar animaciones';
+    const action = t(paused ? 'Activar animaciones' : 'Pausar animaciones');
     control.title = action;
     control.setAttribute('aria-label', action);
     window.dispatchEvent(new Event('motionchange'));
@@ -26,98 +27,39 @@ export function iniciarRecorrido() {
   control.onclick = () => setMotion(!paused);
   motion.addEventListener('change', () => setMotion(motion.matches));
 
-  const scenes = $$('.scene');
-  const heading = $('.headline');
-  const sectionTitles = $$('.section-title');
-  const clamp = (value) => Math.max(0, Math.min(1, value));
-  function smooth(value) {
-    const t = clamp(value);
-    return t * t * (3 - 2 * t);
-  }
-  let queued = false;
-
-  function paint() {
-    queued = false;
-    if (tour.hidden) return;
-    const y = scrollY,
-      vh = innerHeight,
-      narrow = innerWidth <= 760;
-    document.documentElement.style.setProperty(
-      '--read',
-      y / Math.max(1, document.documentElement.scrollHeight - vh),
-    );
-    const ratio = paused ? 0 : clamp(y / $('.hero').offsetHeight);
-    heading.style.transform =
-      'translateY(' + ratio * vh * 0.135 + 'px) scale(' + (1 - 0.075 * ratio) + ')';
-    heading.style.opacity = 1 - smooth((ratio - 0.24) / 0.48);
-
-    for (const title of sectionTitles) {
-      const r = title.getBoundingClientRect();
-      const t = paused ? 1 : smooth((vh - r.top) / (vh * 0.3));
-      $('span', title).style.transform = 'scaleX(' + t + ')';
-      $('small', title).style.transform = 'translateX(' + -30 * (1 - t) + 'px)';
-      title.style.opacity = 0.05 + 0.95 * t;
-    }
-    for (const scene of scenes) {
-      const rect = scene.getBoundingClientRect();
-      if (!paused && (rect.top > vh + 150 || rect.bottom < -150)) continue;
-      const flip = scene.classList.contains('flip') ? -1 : 1;
-      const art = $('.art', scene);
-      for (const [index, block] of Array.from(scene.children).entries()) {
-        const direction = index ? flip : -flip;
-        const top = rect.top + block.offsetTop;
-        const entry = paused
-          ? 0
-          : 1 - smooth((vh - top) / Math.min(vh * 0.45, block.offsetHeight * 0.75 + 105));
-        const exit = paused ? 0 : smooth((vh * 0.28 - top - block.offsetHeight) / (vh * 0.33));
-        const delta = entry - exit;
-        const dx = direction * (narrow ? 24 : 112) * delta;
-        const isArt = block === art;
-        const angle = isArt ? direction * delta * 28 : 0;
-        const scale = isArt ? 1 - 0.2 * entry - 0.07 * exit : 1;
-        block.style.transform =
-          'translate3d(' +
-          dx +
-          'px,' +
-          delta * (isArt ? 38 : 20) +
-          'px,0) rotateY(' +
-          angle +
-          'deg) scale(' +
-          scale +
-          ')';
-        block.style.opacity = 1 - 0.95 * Math.max(entry, exit);
-        if (!isArt) {
-          Array.from(block.children).forEach((child, i) => {
-            const via = paused
-              ? 0
-              : 1 - smooth((vh - top - child.offsetTop) / Math.min(vh * 0.25, 182));
-            child.style.transform = 'translateY(' + via * 22 + 'px)';
-            child.style.opacity = 1 - 0.95 * via;
-          });
-        } else {
-          const orbit = paused
-            ? 0
-            : Math.max(-1, Math.min(1, (top + block.offsetHeight * 0.5 - vh * 0.53) / (vh * 0.68)));
-          art.style.setProperty('--drift', orbit * 72 + 'px');
-          art.style.setProperty('--spin', orbit * 112 + 'deg');
-          art.style.setProperty('--tilt', orbit * 10 + 'deg');
-        }
-      }
-    }
-  }
+  const medidor = $('.meter');
+  let recorrido = 1;
+  let frame = 0;
+  let reposo;
   function schedule() {
-    if (!queued) {
-      queued = true;
-      requestAnimationFrame(paint);
-    }
+    if (frame || tour.hidden) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      medidor.style.transform = `scaleX(${Math.min(1, scrollY / recorrido)})`;
+    });
   }
   function resize() {
-    if (!tour.hidden) schedule();
+    recorrido = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    schedule();
   }
-  window.addEventListener('scroll', schedule, { passive: true });
+  function movimiento(activo) {
+    if (document.body.classList.contains('desplazando') === activo) return;
+    document.body.classList.toggle('desplazando', activo);
+    window.dispatchEvent(new Event('scrollactivity'));
+  }
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (tour.hidden) return;
+      movimiento(true);
+      clearTimeout(reposo);
+      reposo = setTimeout(() => movimiento(false), 150);
+      schedule();
+    },
+    { passive: true },
+  );
   window.addEventListener('resize', resize);
-
-  new ResizeObserver(schedule).observe(tour);
+  new ResizeObserver(resize).observe(tour);
   document.fonts.ready.then(resize);
   setMotion(paused);
 

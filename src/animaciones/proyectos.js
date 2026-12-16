@@ -1,7 +1,9 @@
+import { traducirIlustracion } from '../idioma.js';
+
 // Ilustraciones del portafolio. Las conversaciones son ejemplos locales.
 const repetir = (n, dibujar) => Array.from({ length: n }, (_, i) => dibujar(i)).join('');
 const texto = (x, y, valor, tam = 18, color = '#fbf6ef', peso = 600) =>
-  `<text x="${x}" y="${y}" font-size="${tam}" fill="${color}" font-weight="${peso}">${valor}</text>`;
+  `<text x="${x}" y="${y}" font-size="${tam}" fill="${color}" font-weight="${peso}">${traducirIlustracion(valor)}</text>`;
 const caja = (x, y, w, h, r, fill, stroke = 'none') =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}"/>`;
 const arena = '#eac194';
@@ -249,7 +251,13 @@ function mostradores() {
     [4, 2, 3]
       .map(
         (n, i) =>
-          texto(110, 169 + i * 65, 'Fila 0' + (i + 1), 21, i === 1 ? arena : tenue) +
+          texto(
+            110,
+            169 + i * 65,
+            traducirIlustracion('Fila 0') + (i + 1),
+            21,
+            i === 1 ? arena : tenue,
+          ) +
           repetir(
             n,
             (

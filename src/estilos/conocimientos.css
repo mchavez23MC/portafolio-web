@@ -147,24 +147,6 @@
   transform-box: fill-box;
   transform-origin: center;
 }
-.skill-lab.in-view .branch h3 {
-  animation: branchIn 0.68s ease-out both;
-}
-.skill-lab.in-view .case {
-  animation: appear 0.48s ease-out both;
-}
-.skill-lab.in-view .atlas li {
-  animation: labelIn 0.54s calc(var(--i) * 65ms + 90ms) ease-out both;
-}
-.skill-lab.in-view .object {
-  animation: assemble 0.72s cubic-bezier(0.2, 0.8, 0.24, 1) both;
-}
-.skill-lab.in-view .dial {
-  animation: dialIn 1s cubic-bezier(0.2, 0.7, 0.4, 1) both;
-}
-.skill-lab.in-view .graduations {
-  animation: revolve 76s linear infinite;
-}
 .skill-lab.in-view .spark {
   animation: transmit 3.6s calc(var(--i) * 0.32s + 0.4s) infinite;
 }
@@ -187,43 +169,9 @@
 .paused .skill-lab * {
   animation: none !important;
 }
+.desplazando .skill-lab.in-view .atlas *,
 body:has(dialog[open]) .skill-lab * {
   animation-play-state: paused !important;
-}
-@keyframes branchIn {
-  from {
-    opacity: 0;
-    transform: translateX(32px);
-  }
-}
-@keyframes appear {
-  from {
-    opacity: 0;
-    transform: translateY(9px);
-  }
-}
-@keyframes labelIn {
-  from {
-    opacity: 0;
-    transform: translate(-50%, calc(-50% + 12px));
-  }
-}
-@keyframes assemble {
-  from {
-    opacity: 0;
-    transform: scale(0.64) translateY(18px);
-  }
-}
-@keyframes dialIn {
-  from {
-    opacity: 0;
-    transform: rotate(-26deg) scale(0.89);
-  }
-}
-@keyframes revolve {
-  to {
-    transform: rotate(360deg);
-  }
 }
 @keyframes transmit {
   0% {

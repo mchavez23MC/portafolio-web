@@ -3,6 +3,147 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      html {
+        background: #181716;
+        color: #fbf6ef;
+      }
+      #arranque {
+        display: none;
+      }
+      html.cargando #arranque {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        color: #fbf6ef;
+        background: radial-gradient(ellipse at 50% 46%, #302923, #181716 58%);
+        font:
+          500 14px/1.45 system-ui,
+          sans-serif;
+        pointer-events: none;
+      }
+      .cargando body > :is(header, main, .skip) {
+        visibility: hidden;
+      }
+      .carga-panel {
+        width: min(260px, 64vw);
+      }
+      .carga-firma {
+        display: block;
+        font:
+          650 56px/0.95 system-ui,
+          sans-serif;
+        letter-spacing: -0.09em;
+      }
+      .carga-firma i {
+        color: #eac194;
+        font-style: normal;
+      }
+      .carga-maqueta {
+        margin: 0 0 28px;
+        border: 1px solid #685546;
+        border-radius: 10px;
+        padding: 12px 16px 16px;
+        display: grid;
+        grid-template-columns: 1fr 48px;
+        align-items: center;
+        gap: 20px;
+        background: #27231f;
+        box-shadow: 0 12px 40px #110f0d50;
+      }
+      .carga-maqueta::before {
+        content: '';
+        grid-column: span 2;
+        height: 3px;
+        width: 24px;
+        background: #a88c71;
+        border-radius: 2px;
+        box-shadow:
+          32px 0 #51453b,
+          64px 0 #51453b;
+      }
+      .carga-maqueta span {
+        display: block;
+        height: 8px;
+        width: 80%;
+        background: #8a7662;
+        border-radius: 3px;
+      }
+      .carga-maqueta span::after {
+        content: '';
+        display: block;
+        width: 70%;
+        height: 5px;
+        background: #584c41;
+        transform: translateY(14px);
+        border-radius: 3px;
+      }
+      .carga-maqueta i {
+        width: 46px;
+        height: 46px;
+        background: #3e352e;
+        border: 1px solid #665343;
+        border-radius: 50%;
+      }
+      .carga-linea {
+        margin: 22px 0 14px;
+        height: 2px;
+        overflow: hidden;
+        background: #635143;
+      }
+      .carga-linea::after {
+        content: '';
+        display: block;
+        width: 40%;
+        height: 100%;
+        background: #edc9a0;
+        animation: cargar 1.5s ease-in-out infinite alternate;
+      }
+      .carga-texto {
+        color: #cec2b5;
+        letter-spacing: 0.03em;
+      }
+      :lang(en) > .solo-es,
+      :lang(es) > .solo-en {
+        display: none;
+      }
+      .carga-reintentar {
+        display: none;
+      }
+      .carga-lenta .carga-reintentar {
+        display: block;
+        width: fit-content;
+        margin-top: 16px;
+        color: #eac194;
+        pointer-events: auto;
+      }
+      @keyframes cargar {
+        to {
+          transform: translateX(150%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .carga-linea::after {
+          animation: none;
+        }
+      }
+    </style>
+    <script>
+      (() => {
+        const raiz = document.documentElement;
+        let idioma = new URLSearchParams(location.search).get('lang');
+        try {
+          if (idioma !== 'es' && idioma !== 'en') idioma = localStorage.getItem('portafolio.lang');
+        } catch {}
+        raiz.lang = idioma === 'en' ? 'en' : 'es';
+        raiz.classList.add('cargando');
+        setTimeout(() => {
+          if (raiz.classList.contains('cargando')) raiz.classList.add('carga-lenta');
+        }, 10000);
+      })();
+    </script>
     <meta name="theme-color" content="#181716" />
     <meta
       name="description"
@@ -21,6 +162,18 @@
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
+    <div id="arranque" role="status">
+      <div class="carga-panel">
+        <div class="carga-maqueta" aria-hidden="true"><span></span><i></i></div>
+        <b class="carga-firma" aria-hidden="true">MC<i>.</i></b>
+        <div class="carga-linea" aria-hidden="true"></div>
+        <span class="carga-texto solo-es">Cargando portafolio…</span>
+        <span class="carga-texto solo-en">Loading portfolio…</span>
+        <a href="" class="carga-reintentar"
+          ><span class="solo-es">Volver a cargar</span><span class="solo-en">Reload page</span></a
+        >
+      </div>
+    </div>
     <!-- Lucide, ISC. Ver assets/lucide-license.txt -->
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
       <symbol id="ico-map-pin" viewBox="0 0 24 24">
@@ -73,11 +226,11 @@
         <line x1="8" x2="16" y1="12" y2="12" />
       </symbol>
     </svg>
-    <a class="skip" href="#contenido">Ir al contenido</a>
+    <a class="skip" href="#contenido" data-tr>Ir al contenido</a>
     <header class="topbar">
       <div class="wrap header-grid">
         <div class="signature">
-          <a class="logo" href="#inicio" aria-label="Mateo Chávez, volver al inicio"
+          <a class="logo" href="#inicio" aria-label="Mateo Chávez, volver al inicio" data-tr-aria
             >MC<span>.</span></a
           >
           <span class="location"
@@ -85,23 +238,34 @@
             Ecuador</span
           >
         </div>
-        <div class="mode" role="group" aria-label="Modo de lectura">
-          <button type="button" id="tour-button" aria-pressed="true" aria-controls="tour">
+        <div class="mode" role="group" aria-label="Modo de lectura" data-tr-aria>
+          <button type="button" id="tour-button" aria-pressed="true" aria-controls="tour" data-tr>
             <svg aria-hidden="true" class="icon"><use href="#ico-move-down" /></svg>Recorrido
           </button>
-          <button type="button" id="quick-button" aria-pressed="false" aria-controls="quick">
+          <button
+            type="button"
+            id="quick-button"
+            aria-pressed="false"
+            aria-controls="quick"
+            data-tr
+          >
             <svg aria-hidden="true" class="icon"><use href="#ico-layout-grid" /></svg>Vista rápida
           </button>
         </div>
-        <button
-          type="button"
-          class="outline"
-          id="contact-button"
-          aria-label="Contacto"
-          aria-haspopup="dialog"
-        >
-          <svg aria-hidden="true" class="icon"><use href="#ico-mail" /></svg><span>Contacto</span>
-        </button>
+        <div class="header-actions">
+          <a class="language-switch" hidden>EN</a>
+          <button
+            type="button"
+            class="outline"
+            id="contact-button"
+            aria-label="Contacto"
+            data-tr-aria
+            aria-haspopup="dialog"
+          >
+            <svg aria-hidden="true" class="icon"><use href="#ico-mail" /></svg
+            ><span data-tr>Contacto</span>
+          </button>
+        </div>
       </div>
       <div class="meter" aria-hidden="true"></div>
     </header>
@@ -111,28 +275,28 @@
           <canvas aria-hidden="true" id="waves"></canvas>
           <div class="wrap lead">
             <div class="headline">
-              <p class="eyebrow profession">Desarrollador de software</p>
+              <p class="eyebrow profession" data-tr>Desarrollador de software</p>
               <h1 id="name" aria-label="Mateo Chávez">
                 <span class="nombre">Mateo</span>
                 <span class="retrato" aria-hidden="true"><canvas class="personaje"></canvas></span>
                 <span class="apellido">Chávez<em>.</em></span>
               </h1>
             </div>
-            <nav class="index" aria-label="Apartados">
+            <nav class="index" aria-label="Apartados" data-tr-aria>
               <a href="#experiencia"
-                ><small>01</small><strong>Experiencia</strong
+                ><small>01</small><strong data-tr>Experiencia</strong
                 ><svg aria-hidden="true" class="icon"><use href="#ico-arrow-down-right" /></svg
               ></a>
               <a href="#conocimientos"
-                ><small>02</small><strong>Conocimientos</strong
+                ><small>02</small><strong data-tr>Conocimientos</strong
                 ><svg aria-hidden="true" class="icon"><use href="#ico-arrow-down-right" /></svg
               ></a>
               <a href="#proyectos"
-                ><small>03</small><strong>Proyectos</strong
+                ><small>03</small><strong data-tr>Proyectos</strong
                 ><svg aria-hidden="true" class="icon"><use href="#ico-arrow-down-right" /></svg
               ></a>
               <a href="#formacion"
-                ><small>04</small><strong>Formación</strong
+                ><small>04</small><strong data-tr>Formación</strong
                 ><svg aria-hidden="true" class="icon"><use href="#ico-arrow-down-right" /></svg
               ></a>
             </nav>
@@ -148,7 +312,7 @@
                   <path class="play" d="M7 5l11 7-11 7z" />
                 </svg>
               </button>
-              <a class="scroll" href="#experiencia"
+              <a class="scroll" data-tr href="#experiencia"
                 >Ver experiencia<svg aria-hidden="true" class="icon">
                   <use href="#ico-arrow-down" /></svg
               ></a>
@@ -159,7 +323,7 @@
           <div class="wrap">
             <div class="section-title">
               <small>01</small>
-              <h2 id="work-title">Experiencia</h2>
+              <h2 id="work-title" data-tr>Experiencia</h2>
               <span></span>
             </div>
             <template id="empleo">
@@ -181,7 +345,7 @@
           <div class="wrap">
             <div class="section-title">
               <small>02</small>
-              <h2 id="skills-title">Conocimientos</h2>
+              <h2 id="skills-title" data-tr>Conocimientos</h2>
               <span></span>
             </div>
             <div class="skill-lab"></div>
@@ -191,7 +355,7 @@
           <div class="wrap">
             <div class="section-title">
               <small>03</small>
-              <h2 id="projects-title">Proyectos</h2>
+              <h2 id="projects-title" data-tr>Proyectos</h2>
               <span></span>
             </div>
             <div class="galeria"></div>
@@ -201,7 +365,7 @@
           <div class="wrap">
             <div class="section-title">
               <small>04</small>
-              <h2 id="education-title">Formación</h2>
+              <h2 id="education-title" data-tr>Formación</h2>
               <span></span>
             </div>
             <div class="studies">
@@ -227,7 +391,7 @@
               </div>
               <div class="learning">
                 <div>
-                  <h3>
+                  <h3 data-tr>
                     <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
                       <path
                         d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"
@@ -239,7 +403,7 @@
                   <ul></ul>
                 </div>
                 <div>
-                  <h3>
+                  <h3 data-tr>
                     <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
                       <path d="m5 8 6 6" />
                       <path d="m4 14 6-6 2-3" />
@@ -257,14 +421,16 @@
           </div>
         </section>
         <footer class="wrap bottom">
-          <a class="logo" href="#inicio" aria-label="Volver al inicio">MC<span>.</span></a>
-          <a data-correo
+          <a class="logo" href="#inicio" aria-label="Volver al inicio" data-tr-aria
+            >MC<span>.</span></a
+          >
+          <a data-correo data-tr
             >Correo<svg aria-hidden="true" class="icon"><use href="#ico-arrow-up-right" /></svg
           ></a>
           <a data-linkedin target="_blank" rel="noopener noreferrer"
             >LinkedIn<svg aria-hidden="true" class="icon"><use href="#ico-arrow-up-right" /></svg
           ></a>
-          <a href="#inicio"
+          <a href="#inicio" data-tr
             >Inicio<svg aria-hidden="true" class="icon"><use href="#ico-arrow-up" /></svg
           ></a>
         </footer>
@@ -272,11 +438,11 @@
       <section id="quick" class="wrap" aria-labelledby="compact-name" hidden>
         <div class="quick-hero">
           <div>
-            <p class="eyebrow">Desarrollador de software</p>
+            <p class="eyebrow" data-tr>Desarrollador de software</p>
             <h1 id="compact-name">Mateo Chávez<em>.</em></h1>
           </div>
           <div class="quick-contact">
-            <a href="#proyectos"
+            <a href="#proyectos" data-tr
               ><small>03</small> Proyectos<svg aria-hidden="true" class="icon">
                 <use href="#ico-arrow-down-right" /></svg
             ></a>
@@ -290,7 +456,7 @@
         </div>
         <div class="quick-grid">
           <div class="quick-jobs">
-            <h2><small>01</small> Experiencia</h2>
+            <h2 data-tr><small>01</small> Experiencia</h2>
             <template id="empleo-breve">
               <div class="fila">
                 <a
@@ -306,14 +472,14 @@
           </div>
           <div class="quick-side">
             <a href="#conocimientos"
-              ><h2>
+              ><h2 data-tr>
                 <small>02</small> Conocimientos<svg aria-hidden="true" class="icon">
                   <use href="#ico-arrow-down-right" />
                 </svg></h2
             ></a>
             <div class="quick-skills"></div>
             <a href="#formacion"
-              ><h2>
+              ><h2 data-tr>
                 <small>04</small> Formación<svg aria-hidden="true" class="icon">
                   <use href="#ico-arrow-down-right" />
                 </svg></h2
@@ -326,11 +492,11 @@
       </section>
     </main>
     <dialog id="contact" aria-labelledby="contact-title">
-      <button class="close" type="button" aria-label="Cerrar contacto" autofocus>
+      <button class="close" type="button" aria-label="Cerrar contacto" data-tr-aria autofocus>
         <svg aria-hidden="true" class="icon"><use href="#ico-x" /></svg>
       </button>
       <p class="eyebrow">Mateo Chávez</p>
-      <h2 id="contact-title">Contacto<em>.</em></h2>
+      <h2 id="contact-title" data-tr>Contacto<em>.</em></h2>
       <a data-correo
         ><svg aria-hidden="true" class="icon"><use href="#ico-mail" /></svg
         ><span data-direccion></span

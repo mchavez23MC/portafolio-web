@@ -321,13 +321,18 @@ export function iniciarIlustraciones() {
   // Al salir de pantalla se descartan las animaciones y queda el SVG completo.
   const visible = new Set();
   const playing = new Map();
+  const dibujos = $$('.art');
   function updateArt() {
-    for (const art of $$('.art')) {
+    for (const art of dibujos) {
       art.disabled = isPaused();
       if (!visible.has(art) || isPaused() || tour.hidden) {
         playing.get(art)?.forEach((track) => track.cancel());
         playing.delete(art);
-      } else if (contact.open || document.hidden) {
+      } else if (
+        contact.open ||
+        document.hidden ||
+        document.body.classList.contains('desplazando')
+      ) {
         playing.get(art)?.forEach((track) => track.pause());
       } else if (playing.has(art)) {
         playing.get(art).forEach((track) => track.play());
@@ -340,14 +345,14 @@ export function iniciarIlustraciones() {
     (entries) => {
       for (const entry of entries) {
         if (entry.intersectionRatio >= 0.35) visible.add(entry.target);
-        else if (!entry.isIntersecting) visible.delete(entry.target);
+        else visible.delete(entry.target);
       }
       updateArt();
     },
     { threshold: [0, 0.35] },
   );
 
-  for (const art of $$('.art')) {
+  for (const art of dibujos) {
     art.innerHTML = drawing(art.dataset.art);
     art.addEventListener('click', () => {
       visible.add(art);
@@ -358,6 +363,7 @@ export function iniciarIlustraciones() {
     });
     observer.observe(art);
   }
+  window.addEventListener('scrollactivity', updateArt);
   window.addEventListener('motionchange', updateArt);
   document.addEventListener('visibilitychange', updateArt);
   const changes = new MutationObserver(updateArt);

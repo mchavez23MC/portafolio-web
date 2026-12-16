@@ -36,7 +36,7 @@ async function abrir(ancho, alto, ruta = '') {
   page.on('pageerror', (e) => errores.push(e.message));
   page.setDefaultTimeout(process.env.CI ? 15000 : 6000);
   await page.goto(vite.resolvedUrls.local[0] + ruta);
-  await page.waitForSelector('#waves[data-motor]', { state: 'attached' });
+  await page.waitForSelector('html:not(.cargando) .project-tile', { state: 'attached' });
   await page.evaluate(() => document.fonts.ready);
   return page;
 }
@@ -329,6 +329,88 @@ test('La ficha se cierra al primer toque tras deslizar una vista', async () => {
     assert.equal(await page.locator('[data-slide="1"]').getAttribute('aria-pressed'), 'true');
     await page.locator('.focus-close').tap();
     await page.locator('.focus-dialog').waitFor({ state: 'detached', timeout: 3000 });
+  } finally {
+    await page.close();
+  }
+});
+
+test(
+  'La carga muestra la portada, permite recorrer los bloques provisionales y libera el contenido antes del 3D',
+  { skip: !produccion },
+  async () => {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      reducedMotion: 'reduce',
+    });
+    const retener = () => Promise.withResolvers();
+    const css = retener(),
+      codigo = retener(),
+      escena = retener();
+    try {
+      await page.route('**/*.css', async (ruta) => {
+        await css.promise;
+        await ruta.continue();
+      });
+      await page.route('**/index-*.js', async (ruta) => {
+        await codigo.promise;
+        await ruta.continue();
+      });
+      await page.route('**/three.module-*.js', async (ruta) => {
+        await escena.promise;
+        await ruta.continue();
+      });
+      await page.goto(vite.resolvedUrls.local[0], { waitUntil: 'commit' });
+      await page.locator('#arranque').waitFor();
+      assert.equal(await page.locator('main').isVisible(), false);
+      css.resolve();
+      await page.waitForSelector('html.estilos-listos');
+      await page.mouse.wheel(0, 220);
+      await page.waitForFunction(() => scrollY >= 200);
+      codigo.resolve();
+      await page.locator('[data-open="0"]').waitFor({ state: 'attached' });
+      assert.equal(await page.locator('#arranque').isVisible(), false);
+      await page.locator('[data-open="0"]').click();
+      assert.equal(await page.locator('.focus-dialog h2').innerText(), 'Codix by Mat.');
+    } finally {
+      css.resolve();
+      codigo.resolve();
+      escena.resolve();
+      await page.close();
+    }
+  },
+);
+
+test('El selector conserva la sección y traduce el contenido y las fichas en inglés', async () => {
+  const page = await abrir(320, 700, '#proyectos');
+  try {
+    const base = vite.resolvedUrls.local[0];
+    await page.getByRole('link', { name: 'English' }).click();
+    await page.waitForSelector('html[lang="en"] .language-switch:not([hidden])');
+    assert.equal(new URL(page.url()).searchParams.get('lang'), 'en');
+    assert.equal(new URL(page.url()).hash, '#proyectos');
+    assert.equal(await page.title(), 'Mateo Chávez · Software Developer');
+    assert.equal(await page.locator('#projects-title').innerText(), 'Projects');
+    assert.equal(await page.locator('#banco h4').innerText(), 'Products and Innovation Intern');
+    assert.match(
+      await page.locator('#focus-server .case p').textContent(),
+      /Design REST operations/,
+    );
+    assert.match(await page.locator('.degree h3').textContent(), /Computer Engineering/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.getByRole('button', { name: 'View details for Codix by Mat' }).click();
+    const ficha = page.getByRole('dialog', { name: 'Codix by Mat.' });
+    assert.match(await ficha.locator('.focus-art').textContent(), /What changed on the site/);
+    await ficha.getByRole('button', { name: 'Show Sessions' }).click();
+    assert.match(await ficha.locator('.focus-art').textContent(), /Recent sessions/);
+    await ficha.getByRole('button', { name: 'Close project details' }).click();
+    await page.goto(base + '#resumen');
+    await page.getByRole('button', { name: 'Overview' }).waitFor();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    assert.match(await page.locator('.quick-jobs h2').textContent(), /Experience/);
+    await page.getByRole('link', { name: 'Español' }).click();
+    await page.getByRole('button', { name: 'Vista rápida' }).waitFor();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'es');
+    assert.equal(new URL(page.url()).hash, '#resumen');
   } finally {
     await page.close();
   }

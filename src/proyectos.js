@@ -1,3 +1,4 @@
+import { t } from './idioma.js';
 import { $ } from './dom.js';
 import { abrirFicha } from './ficha-proyecto.js';
 import './estilos/galeria.css';
@@ -13,10 +14,10 @@ function galeria(actual) {
     <article class="project-tile">
       ${ilustrar(p.id)}
       <div>
-        <p class="eyebrow">${numero(i)} · ${p.tipo}</p>
-        <h3><button type="button" aria-haspopup="dialog" data-open="${i}" aria-label="Ver ficha de ${p.nombre}" ${i === actual ? 'aria-current="true"' : ''}>${p.nombre}${icono('arrow-up-right')}</button></h3>
-        <p>${p.resumen}</p>
-        ${i === 0 ? '<span class="explore-project">Explorar proyecto ' + icono('arrow-up-right') + '</span>' : ''}
+        <p class="eyebrow">${numero(i)} · ${t(p.tipo)}</p>
+        <h3><button type="button" aria-haspopup="dialog" data-open="${i}" aria-label="${t('Ver ficha de')} ${t(p.nombre)}" ${i === actual ? 'aria-current="true"' : ''}>${t(p.nombre)}${icono('arrow-up-right')}</button></h3>
+        <p>${t(p.resumen)}</p>
+        ${i === 0 ? '<span class="explore-project">' + t('Explorar proyecto') + ' ' + icono('arrow-up-right') + '</span>' : ''}
       </div>
     </article>`,
     )

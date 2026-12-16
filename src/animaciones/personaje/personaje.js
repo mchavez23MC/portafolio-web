@@ -207,7 +207,13 @@ export async function iniciarPersonaje(canvas) {
     ticket;
   function render(now) {
     ticket = 0;
-    if (!visible || tour.hidden || document.hidden || contact.open) {
+    if (
+      !visible ||
+      tour.hidden ||
+      document.hidden ||
+      contact.open ||
+      document.body.classList.contains('desplazando')
+    ) {
       last = 0;
       return;
     }
@@ -228,6 +234,7 @@ export async function iniciarPersonaje(canvas) {
     request();
   }).observe(canvas);
   document.addEventListener('visibilitychange', request);
+  window.addEventListener('scrollactivity', request);
   window.addEventListener('motionchange', request);
   contact.addEventListener('close', request);
 }

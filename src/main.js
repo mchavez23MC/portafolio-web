@@ -4,6 +4,8 @@ import './estilos/resumen.css';
 import './estilos/conocimientos.css';
 import './estilos/formacion.css';
 import './estilos/proyectos.css';
+import './estilos/idioma.css';
+import { iniciarIdioma } from './idioma.js';
 import { montarProyectos } from './proyectos.js';
 import { textos } from './contenido/textos.js';
 import { montarPerfil, mostrarTextos } from './presentacion.js';
@@ -11,20 +13,62 @@ import { montarMapa } from './conocimientos.js';
 import { iniciarRecorrido } from './recorrido.js';
 import { iniciarIlustraciones } from './animaciones/ilustraciones.js';
 
-montarPerfil();
-montarMapa();
-montarProyectos();
-mostrarTextos(textos);
+function montarPagina() {
+  // Si ya se leían los bloques provisionales, conservar la sección al sustituirlos.
+  const barra = document.querySelector('.topbar');
+  let lectura;
+  if (
+    !location.hash &&
+    scrollY > barra.offsetHeight &&
+    document.documentElement.classList.contains('estilos-listos')
+  ) {
+    for (const seccion of document.querySelectorAll('#tour > section')) {
+      const rect = seccion.getBoundingClientRect();
+      if (rect.top <= barra.offsetHeight && rect.bottom > barra.offsetHeight) {
+        lectura = { seccion, proporcion: (barra.offsetHeight - rect.top) / rect.height };
+        break;
+      }
+    }
+  }
+  iniciarIdioma();
+  montarPerfil();
+  montarMapa();
+  montarProyectos();
+  mostrarTextos(textos);
 
-const figura = document.querySelector('.retrato .personaje');
-import('./animaciones/personaje/personaje.js')
-  .then(({ iniciarPersonaje }) => iniciarPersonaje(figura))
-  .catch(() => {
-    figura.parentElement.hidden = true;
-  });
+  document.documentElement.classList.remove('cargando', 'estilos-listos', 'carga-lenta');
+  iniciarRecorrido();
+  iniciarIlustraciones();
+  if (lectura) {
+    const rect = lectura.seccion.getBoundingClientRect();
+    window.scrollBy({
+      top: rect.top - barra.offsetHeight + rect.height * lectura.proporcion,
+      behavior: 'instant',
+    });
+  }
 
-iniciarRecorrido();
-iniciarIlustraciones();
+  // La ilustración estática ocupa el lugar del retrato hasta que llega la escena.
+  const portada = new IntersectionObserver(
+    ([entrada]) => {
+      if (!entrada.isIntersecting) return;
+      portada.disconnect();
+      const figura = document.querySelector('.retrato .personaje');
+      import('./animaciones/personaje/personaje.js')
+        .then(({ iniciarPersonaje }) => iniciarPersonaje(figura))
+        .catch(() => figura.parentElement.classList.add('sin-retrato'));
+      import('./animaciones/onda.js')
+        .then(({ iniciarOnda }) => iniciarOnda())
+        .catch(() => {
+          document.getElementById('waves').hidden = true;
+        });
+    },
+    { rootMargin: '100px' },
+  );
+  portada.observe(document.getElementById('inicio'));
+}
 
-// El contenido se puede leer mientras carga la escena de Three.js.
-import('./animaciones/onda.js').then(({ iniciarOnda }) => iniciarOnda());
+// En producción la hoja puede seguir en tránsito al ejecutarse el módulo.
+const hoja = document.querySelector('link[data-estilos]');
+if (hoja?.media === 'print') {
+  hoja.addEventListener('load', montarPagina, { once: true });
+} else if (!hoja?.dataset.error) montarPagina();

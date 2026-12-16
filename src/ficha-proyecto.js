@@ -1,3 +1,4 @@
+import { idioma, t } from './idioma.js';
 import { $, $$, isPaused } from './dom.js';
 import { proyectos } from './contenido/proyectos.js';
 import { ilustrar } from './animaciones/proyectos.js';
@@ -30,38 +31,39 @@ function transicion(panel, origen, salida) {
 
 function contenido(p) {
   const accion = p.repo
-    ? enlace('Ver en GitHub', p.repo)
+    ? enlace(t('Ver en GitHub'), p.repo)
     : `
     <span class="private-code"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
       <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
-    </svg>Código privado</span>`;
+    </svg>${t('Código privado')}</span>`;
   return `<div class="focus-title" aria-live="polite" aria-atomic="true">
-      <p class="eyebrow">${p.tipo}</p>
-      <h2 id="focus-name">${p.nombre}<em>.</em></h2>
+      <p class="eyebrow">${t(p.tipo)}</p>
+      <h2 id="focus-name">${t(p.nombre)}<em>.</em></h2>
     </div>
-    <div class="focus-media" role="group" aria-label="Vistas ilustradas de ${p.nombre}">
+    <div class="focus-media" role="group" aria-label="${t('Vistas ilustradas de')} ${t(p.nombre)}">
       <div class="focus-stage">
         <div class="focus-art"></div>
-        <button type="button" data-step="-1" aria-label="Vista anterior">${flecha}</button>
-        <button type="button" data-step="1" aria-label="Vista siguiente">${flecha}</button>
+        <button type="button" data-step="-1" aria-label="${t('Vista anterior')}">${flecha}</button>
+        <button type="button" data-step="1" aria-label="${t('Vista siguiente')}">${flecha}</button>
       </div>
       <div class="focus-thumbs">${p.vistas
-        .map(
-          (v, i) => `
-        <button type="button" data-slide="${i}" aria-label="Mostrar ${v.titulo}">
-          ${ilustrar(p.id, i, 'mini')}<span>${v.titulo}</span>
-        </button>`,
-        )
+        .map((v, i) => {
+          const titulo = idioma === 'en' && v.titulo === 'Recorrido' ? 'Route' : t(v.titulo);
+          return `
+        <button type="button" data-slide="${i}" aria-label="${t('Mostrar')} ${titulo}">
+          ${ilustrar(p.id, i, 'mini')}<span>${titulo}</span>
+        </button>`;
+        })
         .join('')}
       </div>
       <p class="focus-caption" aria-live="polite" aria-atomic="true"></p>
     </div>
     <div class="focus-info">
-      <p>${p.resumen}</p>
-      <h3>${p.id === 'airport' ? 'Pruebas' : 'Mi aporte'}</h3>
-      <p>${p.aporte}</p>
-      <ul class="tags">${p.tecnologias.map((t) => `<li>${t}</li>`).join('')}</ul>
-      <div class="project-actions">${accion}${p.evidencia ? enlace(...p.evidencia) : ''}</div>
+      <p>${t(p.resumen)}</p>
+      <h3>${t(p.id === 'airport' ? 'Pruebas' : 'Mi aporte')}</h3>
+      <p>${t(p.aporte)}</p>
+      <ul class="tags">${p.tecnologias.map((tecnologia) => `<li>${t(tecnologia)}</li>`).join('')}</ul>
+      <div class="project-actions">${accion}${p.evidencia ? enlace(t(p.evidencia[0]), p.evidencia[1]) : ''}</div>
     </div>`;
 }
 
@@ -73,16 +75,16 @@ export function abrirFicha(indice, boton, seleccionar) {
   dialogo.innerHTML = `
     <div class="focus-panel">
       <div class="focus-top">
-        <span>Vistas ilustradas</span>
-        <button type="button" class="focus-close" aria-label="Cerrar ficha" autofocus>
+        <span>${t('Vistas ilustradas')}</span>
+        <button type="button" class="focus-close" aria-label="${t('Cerrar ficha')}" autofocus>
           <svg class="icon" aria-hidden="true"><use href="#ico-x"/></svg>
         </button>
       </div>
       <div class="focus-body"></div>
       <div class="focus-nav">
-        <button type="button" data-jump="-1" aria-label="Proyecto anterior">${flecha}<span></span></button>
+        <button type="button" data-jump="-1" aria-label="${t('Proyecto anterior')}">${flecha}<span></span></button>
         <span class="focus-count"></span>
-        <button type="button" data-jump="1" aria-label="Proyecto siguiente"><span></span>${flecha}</button>
+        <button type="button" data-jump="1" aria-label="${t('Proyecto siguiente')}"><span></span>${flecha}</button>
       </div>
     </div>`;
   const panel = $('.focus-panel', dialogo);
@@ -101,7 +103,7 @@ export function abrirFicha(indice, boton, seleccionar) {
     imagen.innerHTML = ilustrar(p.id, vista, 'ampliada');
     const actual = p.vistas[vista];
     $('.focus-caption', cuerpo).innerHTML =
-      `<b>${numero(vista)} / ${numero(total - 1)}</b><span>${actual.detalle}</span>`;
+      `<b>${numero(vista)} / ${numero(total - 1)}</b><span>${t(actual.detalle)}</span>`;
     for (const mini of $$('[data-slide]', cuerpo)) {
       mini.setAttribute('aria-pressed', Number(mini.dataset.slide) === vista);
     }
@@ -122,7 +124,7 @@ export function abrirFicha(indice, boton, seleccionar) {
     mostrarVista(0);
     for (const control of $$('[data-jump]', dialogo)) {
       const p = proyectos[vecino(Number(control.dataset.jump))];
-      $('span', control).textContent = p.corto || p.nombre;
+      $('span', control).textContent = t(p.corto || p.nombre);
     }
     $('.focus-count', dialogo).textContent = numero(indice) + ' / ' + numero(proyectos.length - 1);
     panel.scrollTop = 0;

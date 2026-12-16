@@ -973,11 +973,3 @@ dialog a .icon:last-child {
   transform-box: fill-box;
   transform-origin: left center;
 }
-
-/* La primera parada incluye también el título de Experiencia. */
-@media (min-width: 761px) {
-  .work .scene:first-of-type {
-    min-height: calc(92svh - var(--bar) - 1.02 * clamp(30px, 3.3vw, 50px));
-    padding-block: clamp(24px, 4svh, 60px);
-  }
-}

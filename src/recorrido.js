@@ -1,8 +1,6 @@
 import { $, $$, tour, quick, contact, motion } from './dom.js';
-import { iniciarDesplazamiento } from './desplazamiento.js';
 
 export function iniciarRecorrido() {
-  iniciarDesplazamiento();
   const tourButton = $('#tour-button');
   const quickButton = $('#quick-button');
   $('#contact-button').onclick = () => contact.showModal();

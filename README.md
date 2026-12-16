@@ -13,12 +13,6 @@ npm run dev
 
 Abre la dirección que muestra Vite. Al guardar un archivo, el navegador se actualiza. El proyecto funciona de forma independiente, con fuentes, licencias y recursos locales.
 
-## Recorrido por secciones
-
-Al soltar la rueda o terminar un gesto vertical, el recorrido se alinea con una experiencia, un capítulo o una fila de proyectos. El umbral es el 11 % de la altura de la ventana, con un máximo de 92 píxeles y un tercio de la distancia a la siguiente parada. Los tramos altos tienen espacio de lectura libre. El ajuste respeta la pausa y la preferencia de movimiento reducido mediante saltos instantáneos.
-
-El teclado, la barra de desplazamiento, la Vista rápida y los diálogos conservan la navegación nativa. Las paradas se calculan con la altura de la barra superior y las posiciones actuales de las tarjetas.
-
 ## Proyectos
 
 La [galería](http://127.0.0.1:5173/#proyectos) presenta siete proyectos. Al seleccionar una tarjeta, la ficha se amplía desde su ilustración y se desenfoca el fondo.
@@ -40,7 +34,6 @@ Los títulos y las descripciones de las vistas viven en `vistas` en los datos de
 | Ficha ampliada, vistas y animaciones | [src/ficha-proyecto.js](src/ficha-proyecto.js) y [estilos de la galería](src/estilos/galeria.css) |
 | Ilustraciones de proyectos | [src/animaciones/proyectos.js](src/animaciones/proyectos.js) |
 | Cambio de vista, enlaces y pausa | [src/recorrido.js](src/recorrido.js) |
-| Ajuste del recorrido por secciones | [src/desplazamiento.js](src/desplazamiento.js) |
 | Portada lateral | [src/estilos/portada.css](src/estilos/portada.css) |
 | Personaje, rostro y peinado | [src/animaciones/personaje](src/animaciones/personaje) |
 | Onda de la portada | [src/animaciones/onda.js](src/animaciones/onda.js) |

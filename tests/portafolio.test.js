@@ -267,31 +267,15 @@ test('La galería está quieta y la ficha se amplía desde la tarjeta', async ()
   await page.close();
 });
 
-test('El recorrido avanza por experiencia, capítulo y fila de proyectos en ambas direcciones', async () => {
+test('El recorrido conserva la posición que deja la rueda en ambas direcciones', async () => {
   const page = await abrir(1366, 800);
-  const rueda = async (delta, selector, margen = 0) => {
+  for (const delta of [240, -120]) {
+    const destino = (await page.evaluate(() => scrollY)) + delta;
     await page.mouse.wheel(0, delta);
-    await page.waitForFunction(
-      ([selector, margen]) =>
-        Math.abs(
-          document.querySelector(selector).getBoundingClientRect().top -
-            document.querySelector('.topbar').offsetHeight -
-            margen,
-        ) < 2,
-      [selector, margen],
-    );
-  };
-  await page.mouse.wheel(0, 28);
-  await page.waitForTimeout(300);
-  assert.equal(await page.evaluate(() => scrollY), 28);
-  for (const selector of ['#experiencia', '#mdc', '#globant', '#conocimientos', '#proyectos'])
-    await rueda(120, selector);
-  await rueda(120, '.project-tile:nth-child(2)', 22);
-  await rueda(120, '.project-tile:nth-child(5)', 22);
-  await rueda(120, '#formacion');
-  await rueda(-120, '.project-tile:nth-child(5)', 22);
-  await rueda(-120, '.project-tile:nth-child(2)', 22);
-  await rueda(-120, '#proyectos');
+    await page.waitForFunction((y) => scrollY === y, destino);
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => scrollY), destino);
+  }
   await page.close();
 });
 

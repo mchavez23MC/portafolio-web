@@ -362,6 +362,12 @@ test(
       await page.goto(vite.resolvedUrls.local[0], { waitUntil: 'commit' });
       await page.locator('#arranque').waitFor();
       assert.equal(await page.locator('main').isVisible(), false);
+      for (const enlace of await page.locator('.topbar .logo, .hero a').all()) {
+        assert.equal(
+          await enlace.evaluate((el) => getComputedStyle(el).color),
+          'rgb(251, 246, 239)',
+        );
+      }
       css.resolve();
       await page.waitForSelector('html.estilos-listos');
       await page.mouse.wheel(0, 220);
@@ -411,6 +417,26 @@ test('El selector conserva la sección y traduce el contenido y las fichas en in
     await page.getByRole('button', { name: 'Vista rápida' }).waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), 'es');
     assert.equal(new URL(page.url()).hash, '#resumen');
+  } finally {
+    await page.close();
+  }
+});
+
+test('El cambio de idioma conserva la lectura tras salir manualmente de Proyectos', async () => {
+  const page = await abrir(390, 844, '#proyectos');
+  try {
+    const antes = await page.locator('#mdc').evaluate((el) => {
+      window.scrollBy(0, el.getBoundingClientRect().top + 120);
+      return el.getBoundingClientRect().top;
+    });
+    await page.getByRole('link', { name: 'English' }).click();
+    await page.getByRole('link', { name: 'Español' }).waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    assert(Math.abs((await page.locator('#mdc').boundingBox()).y - antes) < 3);
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.getByRole('link', { name: 'Español' }).click();
+    await page.getByRole('link', { name: 'English' }).waitFor();
+    assert.equal(await page.evaluate(() => scrollY), 0);
   } finally {
     await page.close();
   }

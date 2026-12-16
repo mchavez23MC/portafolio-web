@@ -5,7 +5,7 @@ import './estilos/conocimientos.css';
 import './estilos/formacion.css';
 import './estilos/proyectos.css';
 import './estilos/idioma.css';
-import { iniciarIdioma } from './idioma.js';
+import { iniciarIdioma, recuperarLectura, restaurarLectura } from './idioma.js';
 import { montarProyectos } from './proyectos.js';
 import { textos } from './contenido/textos.js';
 import { montarPerfil, mostrarTextos } from './presentacion.js';
@@ -37,9 +37,11 @@ function montarPagina() {
   mostrarTextos(textos);
 
   document.documentElement.classList.remove('cargando', 'estilos-listos', 'carga-lenta');
-  iniciarRecorrido();
+  const punto = recuperarLectura();
+  iniciarRecorrido(punto?.hash);
   iniciarIlustraciones();
-  if (lectura) {
+  if (punto) restaurarLectura(punto);
+  else if (lectura) {
     const rect = lectura.seccion.getBoundingClientRect();
     window.scrollBy({
       top: rect.top - barra.offsetHeight + rect.height * lectura.proporcion,

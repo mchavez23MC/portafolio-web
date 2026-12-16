@@ -1,7 +1,7 @@
 import { t } from './idioma.js';
 import { $, $$, tour, quick, contact, motion } from './dom.js';
 
-export function iniciarRecorrido() {
+export function iniciarRecorrido(seccionDeLectura) {
   const tourButton = $('#tour-button');
   const quickButton = $('#quick-button');
   $('#contact-button').onclick = () => contact.showModal();
@@ -125,7 +125,9 @@ export function iniciarRecorrido() {
       }),
   );
   window.addEventListener('hashchange', () => visit(location.hash.slice(1)));
-  if (location.hash) {
+  if (seccionDeLectura) {
+    mode(seccionDeLectura === 'resumen');
+  } else if (location.hash) {
     const initialId = location.hash.slice(1);
     visit(initialId, false);
     // Al cargar las fuentes puede cambiar la altura de las experiencias anteriores.
